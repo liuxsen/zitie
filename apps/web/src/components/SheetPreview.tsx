@@ -38,6 +38,7 @@ export function SheetPreview({
 
   const svg = pages[pageIndex];
   const scale = editorPreviewScale("A4-portrait");
+  const frameW = NQEZ_A4_CSS_PX.width * scale;
   const frameH = NQEZ_A4_CSS_PX.height * scale;
   const total = pages.length;
   const canPrev = pageIndex > 0;
@@ -127,6 +128,7 @@ export function SheetPreview({
       <div
         className="pagexg"
         style={{
+          width: frameW,
           maxWidth: NQEZ_EDITOR_PREVIEW_MAX_W,
           height: frameH,
         }}

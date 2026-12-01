@@ -251,7 +251,7 @@ export function EditPage() {
             <textarea
               value={headCont}
               onChange={(e) => setHeadCont(e.target.value)}
-              placeholder="[姓名：][年月日]（对标 nqez headcont）"
+              placeholder="[姓名：][年月日]"
               rows={2}
             />
           </label>
@@ -282,7 +282,7 @@ export function EditPage() {
                   onChange={(e) => setTraceRows(Number(e.target.value))}
                 />
                 {strokeOrderMode === "band" && strokeBandStyle !== "nogezi" ? (
-                  <span className="field-hint">笔顺行下方描红格行数（E字帖 mh）</span>
+                  <span className="field-hint">笔顺行下方描红格行数</span>
                 ) : null}
               </label>
             ) : null}
@@ -297,7 +297,7 @@ export function EditPage() {
                   onChange={(e) => setBlankRows(Number(e.target.value))}
                 />
                 {strokeOrderMode === "band" ? (
-                  <span className="field-hint">每字下方仅空格、不描字（E字帖 kh）</span>
+                  <span className="field-hint">每字下方仅空格、不描字</span>
                 ) : null}
               </label>
             ) : null}
@@ -343,7 +343,7 @@ export function EditPage() {
             </label>
             {strokeBandStyle !== "nogezi" && strokeBandStyle !== "qianghua" ? (
               <label className="switch-line">
-                <span>格子笔顺（E字帖版式）</span>
+                <span>格子笔顺</span>
                 <input
                   type="checkbox"
                   checked={strokeOrderMode === "band"}

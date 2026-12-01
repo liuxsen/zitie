@@ -29,6 +29,12 @@ function headEscape(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
+/** 页眉与字带左右对齐（dyzszt：与田字格右缘对齐） */
+export interface PageHeadAlignBox {
+  leftPx: number;
+  widthPx: number;
+}
+
 /**
  * 对标 nqez `div.headcont.movebox.bc`：页顶边距 HTML，边框外侧。
  */
@@ -36,9 +42,14 @@ export function renderNqezPageHeadHtml(
   box: PageContentBox,
   pageWidth: number,
   color: string,
-  slots: { showName: boolean; showClass: boolean; showDate: boolean }
+  slots: { showName: boolean; showClass: boolean; showDate: boolean },
+  align?: PageHeadAlignBox
 ): string {
-  const w = Math.max(0, pageWidth - box.marginL - box.marginR);
+  const left = align?.leftPx ?? box.marginL;
+  const w = Math.max(
+    0,
+    align?.widthPx ?? pageWidth - box.marginL - box.marginR
+  );
   const col = (on: boolean, label: string) =>
     on ? `<div>${headEscape(label)}</div>` : `<div></div>`;
 
@@ -50,7 +61,7 @@ export function renderNqezPageHeadHtml(
 
   const style = [
     "position:absolute",
-    `left:${box.marginL}px`,
+    `left:${left}px`,
     `top:${box.marginT}px`,
     `width:${w}px`,
     `height:${NQEZ_HEAD_ROW_H_PX}px`,

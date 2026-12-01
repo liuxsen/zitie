@@ -50,5 +50,5 @@ export function renderPageFootHtml(
   pageIndex: number
 ): string {
   const bottom = marginB * 0.4;
-  return `<div class="footcont page-num" style="position:absolute;right:${marginR}px;bottom:${bottom}px;font-size:9px;color:#aaa;font-family:KaiTi,serif;z-index:2">第 ${pageIndex + 1} 页</div>`;
+  return `<div class="footcont page-num" style="position:absolute;right:${marginR}px;bottom:${bottom}px;font-size:9px;color:#aaa;font-family:KaiTi,serif;z-index:2;background:transparent">第 ${pageIndex + 1} 页</div>`;
 }

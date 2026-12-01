@@ -5,6 +5,8 @@ export interface TemplateItem {
   category: string;
   path: string;
   description: string;
+  /** 模板卡片缩略图，本地 /template-thumbs/{slug}.png */
+  previewImage?: string;
   wordsPlaceholder: string;
   defaultHeadContent?: string;
   defaultLayout?: {

@@ -12,7 +12,8 @@
 | `docs/CAPABILITY_AUDIT.md` | 浏览器探测得到的功能清单与生成链路 |
 | `docs/FREE_SCOPE.md` | 相对原站的裁剪范围（去会员） |
 | `docs/ARCHITECTURE.md` | 建议技术架构与 MVP 分期 |
-| `data/templates-homepage.json` | 首页展示的模板入口（URL 快照） |
+| `data/templates-homepage.json` | 首页模板入口 + `previewImage` 与 slug 对应 |
+| `apps/web/public/template-thumbs/` | nqez 首页缩略图（58 张 PNG）；更新：`npm run sync:template-thumbs` |
 | `docs/STROKE_DATA.md` | 笔顺开源数据选型（已推荐 hanzi-writer-data） |
 
 ## 当前状态

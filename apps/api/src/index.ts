@@ -12,6 +12,26 @@ import { buildSheet } from "./generateSheet.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const catalogPath = join(__dirname, "../../../data/templates-homepage.json");
 const homepageCatalog = JSON.parse(readFileSync(catalogPath, "utf8"));
+
+type CatalogEntry = { slug: string; previewImage?: string };
+
+function buildPreviewImageBySlug(): Map<string, string> {
+  const map = new Map<string, string>();
+  const cats = homepageCatalog.categories as Record<string, CatalogEntry[]>;
+  for (const items of Object.values(cats)) {
+    for (const item of items) {
+      if (item.previewImage) map.set(item.slug, item.previewImage);
+    }
+  }
+  return map;
+}
+
+const previewImageBySlug = buildPreviewImageBySlug();
+
+function withPreviewImage<T extends { slug: string }>(t: T): T & { previewImage?: string } {
+  const previewImage = previewImageBySlug.get(t.slug);
+  return previewImage ? { ...t, previewImage } : t;
+}
 const defaultDbPath = join(__dirname, "../data/sheets.sqlite");
 
 const app = express();
@@ -38,7 +58,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.get("/api/templates", (_req, res) => {
-  res.json({ items: TEMPLATES });
+  res.json({ items: TEMPLATES.map(withPreviewImage) });
 });
 
 app.get("/api/catalog", (_req, res) => {
@@ -48,7 +68,7 @@ app.get("/api/catalog", (_req, res) => {
 app.get("/api/templates/:id", (req, res) => {
   const t = getTemplate(req.params.id);
   if (!t) return res.status(404).json({ error: "template_not_found" });
-  res.json(t);
+  res.json(withPreviewImage(t));
 });
 
 app.post("/api/preview", async (req, res) => {

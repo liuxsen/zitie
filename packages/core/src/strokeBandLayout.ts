@@ -31,10 +31,32 @@ const NOGEZI_STRIP_STEP_PX = 26;
 const NOGEZI_TRACE_COLS = [1, 3, 5] as const;
 const NOGEZI_BAND_GAP_PX = 8;
 
-/** dyzszt：左 113px 大字 + 右 拼音/笔顺条 + 两行 10 格（ego-browser 实测 168px 高） */
-const QIANGHUA_BAND_H_PX = 168;
+/** 右栏练格宽 = n 列 × 列步进（10×56=560，与拼音条同宽） */
+function qianghuaRightPracticeWidthPx(cols: number): number {
+  return cols * QIANGHUA_CELL_STEP_PX;
+}
+
+/** 字带外宽（从 contentX 起，页眉与此宽对齐） */
+export function qianghuaBandOuterWidthPx(cols: number): number {
+  return QIANGHUA_PRACTICE_OFFSET_PX + qianghuaRightPracticeWidthPx(cols);
+}
+
+/** 练格区外框高（2 行：57+56） */
+function qianghuaPracticeBlockHeightPx(rowCount: number): number {
+  return QIANGHUA_CELL_DRAW_PX + (rowCount - 1) * QIANGHUA_CELL_STEP_PX;
+}
+
+/** dyzszt 字带内容高：max(左栏, 右栏)，供分页步进 */
+function qianghuaBandContentHeightPx(): number {
+  const practiceH = qianghuaPracticeBlockHeightPx(2);
+  const leftH =
+    QIANGHUA_LEFT_COL_PX + QIANGHUA_META_ROW_H_PX + (QIANGHUA_META_ROW_H_PX - 1);
+  const rightH = QIANGHUA_HEADER_H_PX + practiceH;
+  return Math.max(leftH, rightH);
+}
 const QIANGHUA_LEFT_COL_PX = 113;
 const QIANGHUA_CHAR_GAP_PX = 6;
+/** 练格顶边 = 拼音条底边（与左栏大字底 113px 对齐：56+57） */
 const QIANGHUA_PRACTICE_TOP_PX = 56;
 /** 笔顺步进格 26.5px，格间距 -1px（对标 nqez svg margin） */
 const QIANGHUA_STRIP_CELL_PX = 26.5;
@@ -43,8 +65,8 @@ const QIANGHUA_STRIP_STEP_PX = 25.5;
 const QIANGHUA_CELL_DRAW_PX = 57;
 const QIANGHUA_CELL_STEP_PX = 56;
 const QIANGHUA_PRACTICE_OFFSET_PX = 112;
-const QIANGHUA_HEADER_W_PX = 555;
-const QIANGHUA_HEADER_H_PX = 51;
+/** 含拼音/笔顺步进；底边与练格顶边共线（消灭 51/56 间双线/留白） */
+const QIANGHUA_HEADER_H_PX = 56;
 const QIANGHUA_META_ROW_H_PX = 27;
 const QIANGHUA_PY_OFFSET_X = 8;
 const QIANGHUA_HEADER_PAD_PX = 2;
@@ -168,6 +190,23 @@ function qianghuaGridLine(
   return layout.grid === "tian"
     ? gridLinesSvgNqezTian(x, y, size, stroke)
     : gridLinesSvg(layout.grid, x, y, size, stroke);
+}
+
+/** 左栏大字：只画十字虚线（外框由字带统一边线，避免 tzg 0.5 偏移双线） */
+function qianghuaLeftCharInteriorGuides(
+  margin: number,
+  bandTopY: number,
+  size: number,
+  stroke: string
+): string {
+  const cx = margin + size / 2;
+  const cy = bandTopY + size / 2;
+  return [
+    `<g stroke="${stroke}" stroke-width="0.5" fill="none" stroke-dasharray="2 2">`,
+    `<line x1="${cx}" y1="${bandTopY + 1}" x2="${cx}" y2="${bandTopY + size - 1}"/>`,
+    `<line x1="${margin + 1}" y1="${cy}" x2="${margin + size - 1}" y2="${cy}"/>`,
+    `</g>`,
+  ].join("\n");
 }
 
 /** 拼音条估算宽度（对齐 nqez 动态「N画」x） */
@@ -345,7 +384,7 @@ export function bandHeightPx(
         : rowGap * 0.4;
   let contentH: number;
   if (qianghua) {
-    contentH = QIANGHUA_BAND_H_PX;
+    contentH = qianghuaBandContentHeightPx();
   } else if (sxydszt) {
     contentH = sxydsztClamped!.contentH;
   } else if (nogezi) {
@@ -777,6 +816,54 @@ function renderQianghuaStrokeStrip(
   return parts.join("\n");
 }
 
+/**
+ * dyzszt 练格区：外框 + 列/行分割线 + 十字虚线（不逐格 rect，避免邻格双线）
+ */
+function qianghuaPracticeBlockGridLines(
+  x: number,
+  y: number,
+  cols: number,
+  rowCount: number,
+  rowStepPx: number,
+  cellDrawPx: number,
+  layout: LayoutConfig,
+  stroke: string
+): string {
+  const totalW = cols * rowStepPx;
+  const totalH = cellDrawPx + (rowCount - 1) * rowStepPx;
+  const parts: string[] = [];
+  // 外框由字带级右栏线条承接，此处仅列分割线 + 田字虚线
+  for (let c = 1; c < cols; c++) {
+    const lx = x + c * rowStepPx;
+    parts.push(
+      `<line x1="${lx}" y1="${y}" x2="${lx}" y2="${y + totalH}" stroke="${stroke}" stroke-width="1"/>`
+    );
+  }
+  // 行间横线改由字带级整宽分割线绘制，避免与左栏/右栏不对齐
+  const isTian =
+    layout.grid === "tian" ||
+    layout.grid === "mi" ||
+    layout.grid === "cross" ||
+    layout.grid === "huigong";
+  if (isTian) {
+    for (let r = 0; r < rowCount; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = x + c * rowStepPx;
+        const y0 = y + r * rowStepPx;
+        const cx = x0 + rowStepPx / 2;
+        const cy = y0 + rowStepPx / 2;
+        parts.push(
+          `<g stroke="${stroke}" stroke-width="0.5" fill="none" stroke-dasharray="2 2">`,
+          `<line x1="${cx}" y1="${y0 + 1}" x2="${cx}" y2="${y0 + rowStepPx - 1}"/>`,
+          `<line x1="${x0 + 1}" y1="${cy}" x2="${x0 + rowStepPx - 1}" y2="${cy}"/>`,
+          `</g>`
+        );
+      }
+    }
+  }
+  return parts.join("\n");
+}
+
 /** 强化帖描红行：满列 #ccc 不透明（对标 nqez `tc`） */
 function renderQianghuaTraceRow(
   ch: string,
@@ -784,15 +871,13 @@ function renderQianghuaTraceRow(
   margin: number,
   cols: number,
   layout: LayoutConfig,
-  strokeEntry: HanziStrokeData | undefined,
-  gridStroke: string
+  strokeEntry: HanziStrokeData | undefined
 ): string {
   const parts: string[] = [];
   const strokeCount = strokeEntry?.strokes.length ?? 0;
   const cell = QIANGHUA_CELL_DRAW_PX;
   for (let col = 0; col < cols; col++) {
     const x = margin + col * QIANGHUA_CELL_STEP_PX;
-    parts.push(qianghuaGridLine(layout, x, y, cell, gridStroke));
     if (strokeEntry) {
       parts.push(
         renderHanziStrokesLayered(strokeEntry, x, y, cell, strokeCount, {
@@ -818,15 +903,13 @@ function renderQianghuaSecondPracticeRow(
   margin: number,
   cols: number,
   layout: LayoutConfig,
-  strokeEntry: HanziStrokeData | undefined,
-  gridStroke: string
+  strokeEntry: HanziStrokeData | undefined
 ): string {
   const parts: string[] = [];
   const strokeCount = strokeEntry?.strokes.length ?? 0;
   const cell = QIANGHUA_CELL_DRAW_PX;
   for (let col = 0; col < cols; col++) {
     const x = margin + col * QIANGHUA_CELL_STEP_PX;
-    parts.push(qianghuaGridLine(layout, x, y, cell, gridStroke));
     if (col === 0 && strokeEntry) {
       parts.push(
         renderHanziStrokesLayered(strokeEntry, x, y, cell, strokeCount, {
@@ -863,8 +946,10 @@ function renderQianghuaCharBand(
   const meta = lookupHanziMeta(ch);
   const practiceX = margin + QIANGHUA_PRACTICE_OFFSET_PX;
   const leftW = QIANGHUA_LEFT_COL_PX;
+  const rightW = qianghuaRightPracticeWidthPx(cols);
+  const bandBottomY = bandTopY + qianghuaBandContentHeightPx();
+  const rowSplitY = bandTopY + QIANGHUA_PRACTICE_TOP_PX + QIANGHUA_CELL_STEP_PX;
 
-  parts.push(qianghuaGridLine(layout, margin, bandTopY, leftW, gridStroke));
   if (strokeEntry) {
     parts.push(
       renderHanziStrokesLayered(strokeEntry, margin, bandTopY, leftW, strokeCount, {
@@ -879,18 +964,39 @@ function renderQianghuaCharBand(
   } else {
     parts.push(fallbackText(ch, margin, bandTopY, leftW, layout, 1));
   }
+  parts.push(
+    qianghuaLeftCharInteriorGuides(margin, bandTopY, leftW, gridStroke)
+  );
 
   const radical = meta?.radical ?? "—";
   const structure = meta?.structure ?? "—";
-  const metaY1 = bandTopY + leftW;
-  const metaY2 = metaY1 + QIANGHUA_META_ROW_H_PX - 1;
+  const metaY1 = bandTopY + leftW - 1;
   const metaBaseline = metaY1 + 20;
-  const metaBaseline2 = metaY2 + 20;
+  const metaBaseline2 = metaY1 + 20 + QIANGHUA_META_ROW_H_PX;
+
+  const gridY = bandTopY + QIANGHUA_PRACTICE_TOP_PX;
+  const headerSplitY = gridY;
+
   parts.push(
-    `<rect x="${margin}" y="${metaY1}" width="${leftW}" height="${QIANGHUA_META_ROW_H_PX}" fill="none" stroke="${gridStroke}" stroke-width="1"/>`
+    `<line x1="${margin}" y1="${bandTopY}" x2="${margin}" y2="${bandBottomY}" stroke="${gridStroke}" stroke-width="1"/>`
   );
   parts.push(
-    `<rect x="${margin}" y="${metaY2}" width="${leftW}" height="${QIANGHUA_META_ROW_H_PX}" fill="none" stroke="${gridStroke}" stroke-width="1"/>`
+    `<line x1="${margin}" y1="${bandTopY}" x2="${practiceX + rightW}" y2="${bandTopY}" stroke="${gridStroke}" stroke-width="1"/>`
+  );
+  parts.push(
+    `<line x1="${practiceX}" y1="${bandTopY}" x2="${practiceX}" y2="${bandBottomY}" stroke="${gridStroke}" stroke-width="1"/>`
+  );
+  parts.push(
+    `<line x1="${practiceX + rightW}" y1="${bandTopY}" x2="${practiceX + rightW}" y2="${bandBottomY}" stroke="${gridStroke}" stroke-width="1"/>`
+  );
+  parts.push(
+    `<line x1="${practiceX}" y1="${headerSplitY}" x2="${practiceX + rightW}" y2="${headerSplitY}" stroke="${gridStroke}" stroke-width="1"/>`
+  );
+  parts.push(
+    `<line x1="${margin}" y1="${rowSplitY}" x2="${practiceX + rightW}" y2="${rowSplitY}" stroke="${gridStroke}" stroke-width="1"/>`
+  );
+  parts.push(
+    `<line x1="${margin}" y1="${bandBottomY}" x2="${practiceX + rightW}" y2="${bandBottomY}" stroke="${gridStroke}" stroke-width="1"/>`
   );
   parts.push(
     `<text x="${margin + 3}" y="${metaBaseline}" font-size="${QIANGHUA_META_FONT_PX}" fill="${layout.sampleColor}" font-family="${escapeXml(layout.fontFamily)}">部首：${escapeXml(radical)}</text>`
@@ -899,25 +1005,22 @@ function renderQianghuaCharBand(
     `<text x="${margin + 3}" y="${metaBaseline2}" font-size="${QIANGHUA_META_FONT_PX}" fill="${layout.sampleColor}" font-family="${escapeXml(layout.fontFamily)}">${escapeXml(structure)}</text>`
   );
 
-  parts.push(
-    `<rect x="${practiceX}" y="${bandTopY}" width="${QIANGHUA_HEADER_W_PX}" height="${QIANGHUA_HEADER_H_PX}" fill="none" stroke="${gridStroke}" stroke-width="1"/>`
-  );
-
   const py = layout.showPinyin ? hanziPinyinAllTones(ch) : "";
   const pyX = practiceX + QIANGHUA_HEADER_PAD_PX + QIANGHUA_PY_OFFSET_X;
-  const headerTextY = bandTopY + QIANGHUA_HEADER_PAD_PX + QIANGHUA_PY_FONT_PX + 2;
-  const stripY = bandTopY + QIANGHUA_HEADER_PAD_PX + 22;
+  const stripH = QIANGHUA_STRIP_CELL_PX;
+  const stripY = bandTopY + (QIANGHUA_HEADER_H_PX - stripH) / 2;
+  const headerRowCenterY = stripY + stripH / 2;
   let stripX = pyX;
   if (py) {
     parts.push(
-      `<text x="${pyX}" y="${headerTextY}" font-size="${QIANGHUA_PY_FONT_PX}" fill="#333" font-family="Arial, sans-serif">${escapeXml(py)}</text>`
+      `<text x="${pyX}" y="${headerRowCenterY}" dominant-baseline="central" font-size="${QIANGHUA_PY_FONT_PX}" fill="#333" font-family="Arial, sans-serif">${escapeXml(py)}</text>`
     );
     stripX = pyX + estimateLatinTextWidth(py, QIANGHUA_PY_FONT_PX) + QIANGHUA_COUNT_GAP_PX;
   }
   if (layout.showStrokeCount && strokeCount > 0) {
     const countLabel = `${strokeCount}画`;
     parts.push(
-      `<text x="${stripX}" y="${headerTextY}" font-size="${QIANGHUA_COUNT_FONT_PX}" fill="#333" font-family="${escapeXml(layout.fontFamily)}">${escapeXml(countLabel)}</text>`
+      `<text x="${stripX}" y="${headerRowCenterY}" dominant-baseline="central" font-size="${QIANGHUA_COUNT_FONT_PX}" fill="#333" font-family="${escapeXml(layout.fontFamily)}">${escapeXml(countLabel)}</text>`
     );
     stripX += estimateLatinTextWidth(countLabel, QIANGHUA_COUNT_FONT_PX) + 8;
   }
@@ -925,8 +1028,19 @@ function renderQianghuaCharBand(
     parts.push(renderQianghuaStrokeStrip(strokeEntry, stripX, stripY, layout));
   }
 
-  const gridY = bandTopY + QIANGHUA_PRACTICE_TOP_PX;
-  parts.push(renderQianghuaTraceRow(ch, gridY, practiceX, cols, layout, strokeEntry, gridStroke));
+  parts.push(
+    qianghuaPracticeBlockGridLines(
+      practiceX,
+      gridY,
+      cols,
+      2,
+      QIANGHUA_CELL_STEP_PX,
+      QIANGHUA_CELL_DRAW_PX,
+      layout,
+      gridStroke
+    )
+  );
+  parts.push(renderQianghuaTraceRow(ch, gridY, practiceX, cols, layout, strokeEntry));
   parts.push(
     renderQianghuaSecondPracticeRow(
       ch,
@@ -934,8 +1048,7 @@ function renderQianghuaCharBand(
       practiceX,
       cols,
       layout,
-      strokeEntry,
-      gridStroke
+      strokeEntry
     )
   );
 
@@ -1430,7 +1543,12 @@ export function buildStrokeBandPage(
     height,
     bodySvgInner: glyphSvg.join("\n"),
     headHtml: headSlots
-      ? renderNqezPageHeadHtml(box, width, layout.gridColor, headSlots)
+      ? renderNqezPageHeadHtml(box, width, layout.gridColor, headSlots, qianghua
+          ? {
+              leftPx: contentX,
+              widthPx: qianghuaBandOuterWidthPx(cols),
+            }
+          : undefined)
       : undefined,
     borderHtml: renderNqezPageBorderHtml(box, width, layout.gridColor),
     titleHtml: title

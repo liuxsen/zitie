@@ -22,7 +22,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "自定字体生字帖",
     category: "hanzi",
     path: "/edit/zdyszlx",
-    description: "拼音 + 笔画数 + 无格笔顺 + 单行描红（对标 zdyszlx）",
+    description: "拼音 + 笔画数 + 无格笔顺 + 单行描红",
     defaultLayout: {
       templateId: "zdyszlx",
       grid: "tian",
@@ -52,7 +52,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "书写要点生字帖",
     category: "hanzi",
     path: "/edit/sxydszt",
-    description: "左栏样字与部首结构 + 无格笔顺 + 满行描红 + 练空格（对标 sxydszt）",
+    description: "左栏样字与部首结构 + 无格笔顺 + 满行描红 + 练空格",
     defaultLayout: {
       templateId: "sxydszt",
       grid: "tian",
@@ -84,7 +84,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "汉字生字强化帖",
     category: "hanzi",
     path: "/edit/dyzszt",
-    description: "部首说明 + 拼音笔画 + 笔顺步进 + 描红 + 练空格（对标 dyzszt）",
+    description: "部首说明 + 拼音笔画 + 笔顺步进 + 描红 + 练空格",
     defaultLayout: {
       templateId: "dyzszt",
       grid: "tian",
@@ -142,7 +142,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "汉字笔画例字描字帖",
     category: "hanzi",
     path: "/edit/bihuajializi",
-    description: "（笔画名）+ 例字；笔画横练 + 格子笔顺描红（对标 bihuajializi）",
+    description: "（笔画名）+ 例字；笔画横练 + 格子笔顺描红",
     defaultLayout: {
       templateId: "bihuajializi",
       grid: "tian",
@@ -173,7 +173,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "文章描字帖",
     category: "hanzi",
     path: "/edit/wenzlx",
-    description: "田字格文章流式描红，满页自动分页（对标 wenzlx）",
+    description: "田字格文章流式描红，满页自动分页",
     defaultLayout: {
       templateId: "wenzlx",
       pageLayout: "article",
@@ -203,7 +203,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "词语生字帖",
     category: "hanzi",
     path: "/edit/ciyusz",
-    description: "逗号分词；词眉拼音+笔画数；逐字格子笔顺与描红（对标 ciyusz）",
+    description: "逗号分词；词眉拼音+笔画数；逐字格子笔顺与描红",
     defaultLayout: {
       templateId: "ciyusz",
       grid: "tian",
@@ -233,7 +233,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "汉字生字帖",
     category: "hanzi",
     path: "/edit/jdszt",
-    description: "生字每字一行满列描红 + 练空格，无笔顺条（对标 jdszt）",
+    description: "生字每字一行满列描红 + 练空格，无笔顺条",
     defaultLayout: {
       templateId: "jdszt",
       grid: "tian",

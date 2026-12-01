@@ -93,6 +93,50 @@ EOF
 
 **探测**：页眉用 `div.headcont`；练格用 `svg[fj-data]` 内 `g transform`；对照 `curl …/gezi.js` 搜 `gettransform`。
 
+## 范例：dyzszt 对齐 / 双线 / 长度（2026-12）
+
+用户反馈高发三类问题：**垂直不齐**、**线条重合（看起来更粗）**、**左右长度不一致**。根因几乎都是 **多套画法并存 + 常量来自不同公式 + 0.5px 级 SVG 描边偏移**。
+
+### 为啥会「对不齐」
+
+| 现象 | 典型根因 | 处理原则 |
+|------|----------|----------|
+| 页眉「年月日」短于田字格右缘 | `headcont` 宽用了 `pageWidth - marginL - marginR`，字带实际只占 `contentX + offset + cols×step` | qianghua：`PageHeadAlignBox { leftPx: contentX, widthPx: qianghuaBandOuterWidthPx(cols) }` |
+| 拼音条与练格右不齐 | 硬编码 `HEADER_W=555`，练格为 `10×56=560` | **右栏宽一律** `cols * QIANGHUA_CELL_STEP_PX`，拼音条同源 |
+| 字带底左下「台阶」 | 大字用 `gridLinesSvgNqezTian`（`x+0.5`），部首区左线从 `margin` 另起一段 | 左栏外框 **一条** `line(margin, bandTop→bandBottom)`；大字区 **只画十字虚线**，不画独立 `rect` 外框 |
+| 练格行与左栏横线高度差 | `contentH` 用 `57+56-1`，实绘 `57+56` | `qianghuaPracticeBlockHeightPx()` 与分页 `qianghuaBandContentHeightPx()` **同一函数族** |
+
+### 为啥会「线条重合」
+
+1. **邻格各画一个 `<rect stroke>`**：10 格 = 20 条共边，浏览器描边 **居中** 叠加 → 假「双线」。  
+   **做法**：抄 `sxydsztPracticeBlockGridLines` — 外框 + 内部 `line` 分割 + 格内仅虚线；练格 **不要** 逐格 `qianghuaGridLine`。
+2. **刻意 -1px 接缝** 与 **再画一条同 y 的线**：如 `metaY2 = metaY1 + 27 - 1` 已共边，又单独 `<line y=metaY1>`。  
+   **做法**：一条边只由一个 primitive 负责；共边只在一侧画，或两侧 `y ± 1` 重叠 **只选一种**。
+3. **中缝竖线**：`PRACTICE_OFFSET=112`、左栏宽 113 时，大字 `rect` 右缘 ≈ 112.5，再加 `x=112` 的竖线 → 中缝发粗。  
+   **做法**：`practiceX = margin + LEFT - 1` 为 **唯一** 中缝；左侧无外框 `rect`。
+4. **分区矩形叠分区矩形**：拼音条 `rect` 底 + 练格顶 + 练格列线从 `y=gridY` 起 → T 字三笔叠在同一像素。  
+   **做法**：右栏用 **顶/右/底/拼音底/练格中行/字带底** 几条 `line` 拼框，不嵌套满 stroke 的 `rect`。
+
+### 为啥会「长短不对」
+
+- 分页步进 `contentH` 与 **真实墨迹底边** 不一致 → 字带间距异常或底边「高/低一截」。用 `max(左栏高, 右栏高)`，且右栏高 = `HEADER_H + practiceBlockHeight(2)`。
+- 页眉宽 > 字带宽 → 右侧日期「缩进」；页眉宽 < 字带宽 → 超出田字格。对齐 **字带几何**，不对齐整纸 `innerW`。
+- `ego` 实测一字条 **168px** 时，要核对是 **含条间距** 还是 **content only**；改 `HEADER_H`（51→56）会连锁影响 `PRACTICE_TOP` 与左大字底 `113` 对齐关系（`56+57=113`）。
+
+### dyzszt 推荐边线模型（`strokeBandLayout.ts` · qianghua）
+
+```
+左：margin 竖线贯通；顶/ y=rowSplit / 底 横线贯通到练格右缘
+中：practiceX 竖线贯通（= margin + LEFT_COL - 1）
+右：practiceX+rightW 竖线贯通
+练格区：仅列分割竖线 + 田字虚线；无右/底/顶外框 duplicate
+页眉：width = OFFSET + cols×STEP（与田字格右缘对齐）
+```
+
+改完后必跑：`npm run build -w @nqez/core`，用截图对照 **中缝、左下角、页眉右缘** 三处。
+
+详见 [`NQEZ_PARITY_dyzszt.md`](./NQEZ_PARITY_dyzszt.md)。
+
 ## 常见坑（本仓库）
 
 1. **改 core 未 build**：`dev:api` 读 `packages/core/dist`，必跑 `npm run build -w @nqez/core`。
@@ -102,6 +146,8 @@ EOF
 5. **gezi.js 是生成真理**：`pinYinGeZi` / `pyZi` / `hanZiGeZi` / **`gettransform`** 优先于二手描述。
 6. **不要用 SVG 画页框/页眉**：对标 `headcont` + `borderbox.bc` HTML；勿把页眉 y 写在 `contentX` 字带坐标里。
 7. **练格描红默认 `nqezHanziTransform(cellPx)`**：57px 格用 `size=57` 的公式，勿只抄 56px 常数再线性缩放。
+8. **dyzszt / qianghua 边线**：禁止逐格 `rect` + 禁止左大字 `gridLinesSvgNqezTian` 当外框；宽度 `cols×56`，高度 `practiceBlockHeight` 与 `contentH` 同公式；页眉 `renderNqezPageHeadHtml(..., align)` 跟字带宽。
+9. **SVG `stroke-width:1` 居中**：相邻两 `rect` 共边 ≈ 2px 视觉厚度；优先 **单线条网格** 或 nqez 式 `-1px` 贴边，切勿既贴边又画第三条线。
 
 ## 交付清单（单点修复）
 
@@ -119,3 +165,4 @@ EOF
 | [`CAPABILITY_AUDIT.md`](./CAPABILITY_AUDIT.md) | 站点级能力 |
 | [`PINYIN_FOUR_LINE_SPEC.md`](./PINYIN_FOUR_LINE_SPEC.md) | 拼音格专项 |
 | [`NQEZ_HANZI_TRANSFORM.md`](./NQEZ_HANZI_TRANSFORM.md) | 练格 `gettransform` |
+| [`NQEZ_PARITY_dyzszt.md`](./NQEZ_PARITY_dyzszt.md) | 生字强化帖几何 |

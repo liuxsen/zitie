@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchTemplates, type TemplateItem } from "../api";
+import {
+  TemplatePreviewCard,
+  TemplatePreviewCardPending,
+} from "../components/TemplatePreviewCard";
 
-type CatalogItem = { name: string; slug: string; path: string };
+type CatalogItem = { name: string; slug: string; path: string; previewImage?: string };
 type Catalog = {
   categories: Record<string, CatalogItem[]>;
 };
@@ -49,14 +53,10 @@ export function TemplateHubPage() {
 
   return (
     <div className="hub">
-      <section className="hub-hero panel">
+      <section className="hub-hero panel hub-hero--accent">
         <h2 className="hub-hero-title">模板中心</h2>
         <p className="hub-hero-desc">
-          选一个模板即可进入编辑页：调内容、实时预览、生成链接或打印 PDF。对标{" "}
-          <a href="https://www.nqez.com/" target="_blank" rel="noreferrer">
-            E字帖
-          </a>
-          ，引擎按模板逐个接入。
+          选一个模板即可进入编辑页：调内容、实时预览、生成链接或打印 PDF。
         </p>
         <p className="hub-hero-stats">
           <span className="badge badge-ready">已可用 {wired.length}</span>
@@ -69,15 +69,19 @@ export function TemplateHubPage() {
         {wired.length === 0 ? (
           <p className="hub-muted">加载中…</p>
         ) : (
-          <div className="hub-featured-grid">
+          <div className="tpl-grid tpl-grid--featured">
             {wired.map((t) => (
-              <Link key={t.slug} to={`/edit/${t.slug}`} className="hub-card hub-card-ready">
-                {FEATURED_SLUGS.has(t.slug) ? <span className="hub-card-tag">推荐</span> : null}
-                <span className="hub-card-cat">{CATEGORY_LABEL[t.category] ?? t.category}</span>
-                <h3>{t.name}</h3>
-                <p>{t.description}</p>
-                <span className="hub-card-cta">开始编辑 →</span>
-              </Link>
+              <TemplatePreviewCard
+                key={t.slug}
+                variant="featured"
+                to={`/edit/${t.slug}`}
+                slug={t.slug}
+                name={t.name}
+                previewImage={t.previewImage}
+                categoryLabel={CATEGORY_LABEL[t.category] ?? t.category}
+                description={t.description}
+                featured={FEATURED_SLUGS.has(t.slug)}
+              />
             ))}
           </div>
         )}
@@ -117,7 +121,7 @@ export function TemplateHubPage() {
 
         {!showCatalog ? (
           <p className="hub-muted">
-            站点首页同款 {catalogTotal} 项登记；灰色项为规划中，接入后会在上方「可用模板」出现并可点击编辑。
+            共登记 {catalogTotal} 个模板；灰色项为规划中，接入后会在上方「可用模板」出现并可点击编辑。
           </p>
         ) : !catalog ? (
           <p className="hub-muted">加载目录…</p>
@@ -125,23 +129,29 @@ export function TemplateHubPage() {
           (Object.keys(catalog.categories) as Array<keyof typeof catalog.categories>).map((key) => (
             <section key={String(key)} className="hub-catalog-block">
               <h3 className="hub-cat-label">{CATEGORY_LABEL[String(key)] ?? String(key)}</h3>
-              <div className="grid-cards">
+              <div className="tpl-grid tpl-grid--catalog">
                 {catalog.categories[key].map((item) => {
                   const ready = wiredIds.has(item.slug);
-                  const inner = (
-                    <>
-                      <h3>{item.name}</h3>
-                      <p>{ready ? "可生成" : "待实现"}</p>
-                    </>
-                  );
-                  return ready ? (
-                    <Link key={item.path} to={`/edit/${item.slug}`} className="card card-ready">
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div key={item.path} className="card card-pending">
-                      {inner}
-                    </div>
+                  if (ready) {
+                    return (
+                      <TemplatePreviewCard
+                        key={item.path}
+                        variant="catalog"
+                        to={`/edit/${item.slug}`}
+                        slug={item.slug}
+                        name={item.name}
+                        previewImage={item.previewImage}
+                        showCta={false}
+                      />
+                    );
+                  }
+                  return (
+                    <TemplatePreviewCardPending
+                      key={item.path}
+                      slug={item.slug}
+                      name={item.name}
+                      previewImage={item.previewImage}
+                    />
                   );
                 })}
               </div>

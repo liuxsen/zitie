@@ -12,7 +12,8 @@
     "dev": "npm run build -w @nqez/core -w @nqez/templates && npm run dev -w @nqez/api & npm run dev -w @nqez/web",
     "dev:web": "npm run dev -w @nqez/web",
     "dev:api": "npm run dev -w @nqez/api",
-    "build": "npm run build -w @nqez/core && npm run build -w @nqez/templates && npm run build -w @nqez/web && npm run build -w @nqez/api"
+    "build": "npm run build -w @nqez/core && npm run build -w @nqez/templates && npm run build -w @nqez/web && npm run build -w @nqez/api",
+    "sync:template-thumbs": "node scripts/sync-template-thumbs.mjs"
   },
   "engines": {
     "node": ">=20"
