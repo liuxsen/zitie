@@ -1,0 +1,38 @@
+# 模板接入进度
+
+登记总数（`data/templates-homepage.json`）：**58**  
+已接线（`packages/templates/src/registry.ts`）：**12**
+
+## 已可用
+
+| slug | 名称 | 版式族 |
+|------|------|--------|
+| bishumlianxi | 带笔顺练字帖 | gezi band |
+| zdyszlx | 自定字体生字帖 | nogezi band |
+| dyzszt | 汉字生字强化帖 | qianghua band |
+| bihuajializi | 汉字笔画例字描字帖 | bihuajializi |
+| wenzlx | 文章描字帖 | article grid |
+| ciyusz | 词语生字帖 | ciyusz word band |
+| jdszt | 汉字生字帖 | jdszt band |
+| sxydszt | 书写要点生字帖 | sxydszt band |
+| kong | 空格子纸 | grid |
+| pinyin | 拼音描红字帖 | pinyin |
+| shuzi | 数字字帖 | square |
+| danci | 英语单词描写 | hline |
+
+## 建议下一批（同引擎可共用）
+
+1. **wzlz** — 横格线文章（article 变体）
+3. **pyzdyszlx** — 拼音自定生字（nogezi + 拼音）
+4. **dzqhxl** — 单字强化（qianghua 同 dyzszt）
+5. **kpyxz** — 拼音汉字描写（pinyin 扩展）
+
+## 待接入（汉字，节选）
+
+xingmingzdzt, xingmingmiaozi, kbxl, bihuabuqi, ybsf, wzlz, csbsqh, dzqhxl, bhlzlzt, bushoulianxi, wenzhxg, …（见 homepage JSON）
+
+## 每完成一个
+
+1. 原站探测 → `docs/NQEZ_PARITY_{slug}.md`
+2. `registry.ts` + 必要时 `core` 版式
+3. 本表与 README 计数更新

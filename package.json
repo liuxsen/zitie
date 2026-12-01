@@ -1,0 +1,20 @@
+{
+  "name": "nqez-clone",
+  "private": true,
+  "version": "0.1.0",
+  "description": "开源向 E字帖 能力对齐的字帖生成器（无会员）",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "npm rebuild better-sqlite3 -w @nqez/api",
+    "dev": "npm run build -w @nqez/core -w @nqez/templates && npm run dev -w @nqez/api & npm run dev -w @nqez/web",
+    "dev:web": "npm run dev -w @nqez/web",
+    "dev:api": "npm run dev -w @nqez/api",
+    "build": "npm run build -w @nqez/core && npm run build -w @nqez/templates && npm run build -w @nqez/web && npm run build -w @nqez/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,7 @@
+/* 无「文鼎ＰＬ简中楷」时回退；笔顺主字形仍以服务端 SVG path 为准 */
+@import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-web@1.7.0/style.css");
+
+:root {
+  --nqez-kaiti-stack: "文鼎ＰＬ简中楷", "AR PL UKai CN", "AR PL KaitiM GB", "Kaiti SC", STKaiti, KaiTi,
+    "LXGW WenKai", serif;
+}

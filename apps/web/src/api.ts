@@ -1,0 +1,104 @@
+export interface TemplateItem {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  path: string;
+  description: string;
+  wordsPlaceholder: string;
+  defaultHeadContent?: string;
+  defaultLayout?: {
+    colsPerRow?: number;
+    traceRows?: number;
+    cellMm?: number;
+    showStrokeOrder?: boolean;
+    showPinyin?: boolean;
+    grid?: string;
+    strokeOrderMode?: "grid" | "band";
+    strokeBandStyle?: "gezi" | "nogezi" | "qianghua" | "bihuajializi" | "jdszt" | "ciyusz";
+    showStrokeCount?: boolean;
+    defaultWords?: string;
+  };
+}
+
+export type LayoutPayload = {
+  paper?: string;
+  grid?: string;
+  colsPerRow?: number;
+  traceRows?: number;
+  blankRows?: number;
+  cellMm?: number;
+  sampleColor?: string;
+  traceColor?: string;
+  showPinyin?: boolean;
+  showStrokeOrder?: boolean;
+  strokeOrderMode?: "grid" | "band";
+  strokeBandStyle?: "gezi" | "nogezi" | "qianghua";
+  showStrokeCount?: boolean;
+  gridColor?: string;
+  strokeHighlightColor?: string;
+  paperMarginsMm?: { top: number; right: number; bottom: number; left: number };
+  fillPageTail?: boolean;
+};
+
+export async function fetchTemplates(): Promise<TemplateItem[]> {
+  const r = await fetch("/api/templates");
+  const data = await r.json();
+  return data.items;
+}
+
+export async function fetchTemplate(id: string): Promise<TemplateItem> {
+  const r = await fetch(`/api/templates/${id}`);
+  if (!r.ok) throw new Error("not_found");
+  return r.json();
+}
+
+export async function previewSheet(body: {
+  templateId: string;
+  words: string;
+  layout?: LayoutPayload;
+  titleStr?: string;
+  headContent?: string;
+}) {
+  const r = await fetch("/api/preview", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error("preview_failed");
+  return r.json() as Promise<{
+    pages: string[];
+    meta: {
+      pageCount: number;
+      charCount: number;
+      strokeMissing?: string[];
+    };
+  }>;
+}
+
+export async function createSheet(body: {
+  templateId: string;
+  words: string;
+  layout?: LayoutPayload;
+  titleStr?: string;
+  headContent?: string;
+}) {
+  const r = await fetch("/api/sheets", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error("generate_failed");
+  return r.json() as Promise<{ id: string; viewUrl: string; meta: { pageCount: number } }>;
+}
+
+export async function fetchSheet(id: string) {
+  const r = await fetch(`/api/sheets/${id}`);
+  if (!r.ok) throw new Error("not_found");
+  return r.json() as Promise<{
+    id: string;
+    templateName: string;
+    pages: string[];
+    meta: { pageCount: number; charCount: number };
+  }>;
+}

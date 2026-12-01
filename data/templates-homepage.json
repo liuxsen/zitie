@@ -1,0 +1,78 @@
+{
+  "source": "https://www.nqez.com/",
+  "probedAt": "2026-12-01",
+  "categories": {
+    "hanzi": [
+      { "name": "带笔顺练字帖", "slug": "bishumlianxi", "path": "/zitie-bishumlianxi.html", "mobanfile": "bishumlianxi" },
+      { "name": "自定字体生字帖", "slug": "zdyszlx", "path": "/zitie-zdyszlx.html" },
+      { "name": "汉字生字强化帖", "slug": "dyzszt", "path": "/zitie-dyzszt.html" },
+      { "name": "文章描字帖", "slug": "wenzlx", "path": "/zitie-wenzlx.html", "mobanfile": "wenzlx" },
+      { "name": "词语生字帖", "slug": "ciyusz", "path": "/zitie-ciyusz.html" },
+      { "name": "自定字体姓名帖", "slug": "xingmingzdzt", "path": "/zitie-xingmingzdzt.html" },
+      { "name": "汉字笔画例字描字帖", "slug": "bihuajializi", "path": "/zitie-bihuajializi.html" },
+      { "name": "姓名描字练习帖", "slug": "xingmingmiaozi", "path": "/zitie-xingmingmiaozi.html" },
+      { "name": "空格子纸", "slug": "kong", "path": "/zitie-kong.html", "mobanfile": "kong" },
+      { "name": "控笔训练字帖", "slug": "kbxl", "path": "/zitie-kbxl.html", "mobanfile": "kbxl" },
+      { "name": "书写要点生字帖", "slug": "sxydszt", "path": "/zitie-sxydszt.html" },
+      { "name": "笔画补齐练习", "slug": "bihuabuqi", "path": "/zitie-bihuabuqi.html" },
+      { "name": "汉字生字帖", "slug": "jdszt", "path": "/zitie-jdszt.html" },
+      { "name": "硬笔书法字帖", "slug": "ybsf", "path": "/zitie-ybsf.html" },
+      { "name": "横格线文章描字帖", "slug": "wzlz", "path": "/zitie-wzlz.html" },
+      { "name": "彩色强化练字帖", "slug": "csbsqh", "path": "/zitie-csbsqh.html" },
+      { "name": "单字强化训练帖", "slug": "dzqhxl", "path": "/zitie-dzqhxl.html" },
+      { "name": "笔画例字练字帖", "slug": "bhlzlzt", "path": "/zitie-bhlzlzt.html" },
+      { "name": "楷书偏旁部首笔顺帖", "slug": "bushoulianxi", "path": "/zitie-bushoulianxi.html" },
+      { "name": "文章格子横线字帖", "slug": "wenzhxg", "path": "/zitie-wenzhxg.html" },
+      { "name": "生字DIY模板", "slug": "diyszmb", "path": "/zitie-diyszmb.html" },
+      { "name": "每日一练", "slug": "mryl", "path": "/zitie-mryl.html" },
+      { "name": "偏旁部首生字帖", "slug": "ppbsszt", "path": "/zitie-ppbsszt.html" },
+      { "name": "组词脱格练习", "slug": "zczhtgxl", "path": "/zitie-zczhtgxl.html" },
+      { "name": "竖排文章字帖", "slug": "spwzzt", "path": "/zitie-spwzzt.html" },
+      { "name": "汉字数字笔画顺序例字", "slug": "hanzibishunlizi", "path": "/zitie-hanzibishunlizi.html" },
+      { "name": "生字词语练习", "slug": "szcylx", "path": "/zitie-szcylx.html" },
+      { "name": "大格生字帖", "slug": "dgszt", "path": "/zitie-dgszt.html" },
+      { "name": "要点笔画例字(二维码)", "slug": "bhlzydewm", "path": "/zitie-bhlzydewm.html" },
+      { "name": "自定左格生字帖", "slug": "diyszt", "path": "/zitie-diyszt.html" },
+      { "name": "字帖封面", "slug": "fmmb", "path": "/zitie-fmmb.html" },
+      { "name": "双列偏旁部首描字帖", "slug": "ppbsllzt", "path": "/zitie-ppbsllzt.html" },
+      { "name": "表格课课贴", "slug": "kkt", "path": "/zitie-kkt.html" },
+      { "name": "透明字卡", "slug": "zika", "path": "/zitie-zika.html" },
+      { "name": "竖排田字格文章练字帖", "slug": "sptzgzt", "path": "/zitie-sptzgzt.html" },
+      { "name": "HSK笔顺词语练字帖", "slug": "hskbishun", "path": "/zitie-hskbishun.html" }
+    ],
+    "pinyin": [
+      { "name": "拼音汉字描写练习", "slug": "kpyxz", "path": "/zitie-kpyxz.html" },
+      { "name": "拼音汉字笔顺字帖", "slug": "pyhz", "path": "/zitie-pyhz.html" },
+      { "name": "横排词语练习帖", "slug": "hpcylx", "path": "/zitie-hpcylx.html" },
+      { "name": "拼音汉字组词练习", "slug": "kpyxzzc", "path": "/zitie-kpyxzzc.html" },
+      { "name": "拼音自定字体生字帖", "slug": "pyzdyszlx", "path": "/zitie-pyzdyszlx.html" },
+      { "name": "拼音描红字帖", "slug": "pinyin", "path": "/zitie-pinyin.html", "mobanfile": "pinyin" },
+      { "name": "生字拼音组词字帖", "slug": "szpyzcmx", "path": "/zitie-szpyzcmx.html" },
+      { "name": "横线拼音文章", "slug": "pywz", "path": "/zitie-pywz.html" },
+      { "name": "拼音字母笔顺描字帖", "slug": "pyzmss", "path": "/zitie-pyzmss.html" },
+      { "name": "看句子写词语", "slug": "kjztc", "path": "/zitie-kjztc.html" },
+      { "name": "多音字组词练习", "slug": "dyzzclx", "path": "/zitie-dyzzclx.html" }
+    ],
+    "number": [
+      { "name": "数字字帖", "slug": "shuzi", "path": "/zitie-shuzi.html", "mobanfile": "shuzi" },
+      { "name": "加减乘除填空练习题", "slug": "sjstklxt", "path": "/zitie-sjstklxt.html" },
+      { "name": "连数加减填空练习题", "slug": "sxlstklxt", "path": "/zitie-sxlstklxt.html" },
+      { "name": "随机竖式计算题", "slug": "ssjslxt", "path": "/zitie-ssjslxt.html" },
+      { "name": "凑十法借十法算式题", "slug": "csfjsf", "path": "/zitie-csfjsf.html" }
+    ],
+    "english": [
+      { "name": "英文词句描字帖", "slug": "ensxsg", "path": "/zitie-ensxsg.html" },
+      { "name": "英文文章帖", "slug": "enarc", "path": "/zitie-enarc.html" },
+      { "name": "英文单词加例句", "slug": "endclj", "path": "/zitie-endclj.html" },
+      { "name": "英文字母练字帖", "slug": "endzm", "path": "/zitie-endzm.html" },
+      { "name": "英语单词描写练习", "slug": "danci", "path": "/zitie-danci.html", "mobanfile": "danci" },
+      { "name": "英文多列单词默写", "slug": "endldc", "path": "/zitie-endldc.html" }
+    ]
+  },
+  "sitePages": {
+    "stylesGallery": "/styles.html",
+    "tutorial": "/html/jiaocheng.html",
+    "docs": "/docs/index.html",
+    "viewerPattern": "/sz/{id}Z"
+  }
+}

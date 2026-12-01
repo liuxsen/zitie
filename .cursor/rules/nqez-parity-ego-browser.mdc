@@ -1,0 +1,17 @@
+---
+description: nqez 版式/渲染问题先用 ego-browser 实测原站再改 core
+globs: nqez-clone/**
+alwaysApply: false
+---
+
+# nqez 对齐：先探测，后改码
+
+在 `nqez-clone` 内处理 **预览与原站不一致**、SVG/格子/拼音/笔顺/间距 等问题时：
+
+1. **必读** `docs/AGENT_EXPERIENCE.md`，按 6 步流程执行；新模板用 `docs/TEMPLATE_ROLLOUT_PROMPT.md`。
+2. **必须用 ego-browser**（先 `ego-browser skill`）打开对应 `https://www.nqez.com/zitie-{slug}.html`，生成预览后 `page.evaluate` 取 `outerHTML`、`getBBox()`、`getComputedStyle`；需要时 `curl` `/class/zitie/js/gezi.js` 对照 `pyZi` 等函数。
+3. **勿假设** 原站与本地 DOM 结构相同（常见：原站多个 HTML `<svg>` vs 本地单根 SVG 内嵌子 SVG）；差分用实测 bbox，不只抄 x/y 数值。
+4. **改引擎** 只动 `packages/core` 相关模块，改完执行 `npm run build -w @nqez/core`。
+5. **沉淀** 结论到 `docs/NQEZ_PARITY_{slug}.md` 或专项 spec（例：`PINYIN_FOUR_LINE_SPEC.md`）。
+
+拼音格：hy-py + `nqezPyZiSvg`；`text-anchor="middle"` 与 `dominant-baseline="central"` 为嵌套 SVG 场景必需，见 `docs/PINYIN_FOUR_LINE_SPEC.md`。
