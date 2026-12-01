@@ -1,0 +1,109 @@
+scripts/sync-template-thumbs.mjs
+  s_296fdb9923ff57::t_f2b955a8ba31c8 1-51
+apps/api/src/index.ts
+  s_296fdb9923ff57::t_5707d62da1f9d1 15-34
+  s_296fdb9923ff57::t_fb9503b22f6d33 61
+  s_296fdb9923ff57::t_48f69c9d30937d 71
+apps/web/src/components/SheetPreview.tsx
+  s_31e01cc6f46a59::t_1a49fe2a1730ca 41
+  s_31e01cc6f46a59::t_bd25bdda0678b4 131
+apps/web/src/components/TemplatePreviewCard.tsx
+  s_296fdb9923ff57::t_52e354c418d528 7,15-16,29,35,55,66-68,70-71,73-76,78-81,85-91,93-109,111-117
+  s_296fdb9923ff57::t_fdca1973111304 69,72,77,82-84,92,110,118
+  s_296fdb9923ff57::t_84711ff110ffbe 1-6,8-14,17-28,30-34,36-54,56-65,119-120
+package.json
+  s_296fdb9923ff57::t_a0289700b2339b 15-16
+packages/core/src/pageHtml.ts
+  s_31e01cc6f46a59::t_25d7f30ad78275 53
+packages/core/src/strokeBandLayout.ts
+  s_31e01cc6f46a59::t_88cad9fbaf63bd 842
+  s_31e01cc6f46a59::t_061ec78cd08928 1546-1551
+  s_31e01cc6f46a59::t_cf8486250ba997 49-50,52-56
+  s_31e01cc6f46a59::t_ffbf071376dbc6 973
+  s_31e01cc6f46a59::t_18c2d1608e87b4 819-833,836-841,843-866,874,906
+  s_31e01cc6f46a59::t_c9cab57cab79df 997,1003,1032-1043,1051
+  s_31e01cc6f46a59::t_054279f449d820 59
+  s_31e01cc6f46a59::t_ceb68893e98c23 387
+  s_31e01cc6f46a59::t_f6beecf69fcf98 977-979
+  s_31e01cc6f46a59::t_a12e174e31568f 834-835
+  s_31e01cc6f46a59::t_785e6a92de6fdd 975
+  s_31e01cc6f46a59::t_1962368605843f 976,999
+  s_31e01cc6f46a59::t_73fb9f13f5ce72 991-992,994-995,998,1004,1031
+  s_31e01cc6f46a59::t_0d756f40c0fd12 34-38,44-48,51
+  s_31e01cc6f46a59::t_2ccf06c3932451 1010-1012,1016,1023
+  s_31e01cc6f46a59::t_c3691b3e91ce12 39-43
+  s_31e01cc6f46a59::t_48e74ccce088c8 68-69
+  s_31e01cc6f46a59::t_00e8754c0a8124 967-969,981,984,987,990,993,996
+  s_31e01cc6f46a59::t_0584161055eac4 949-951
+  s_31e01cc6f46a59::t_a215bb20ec44ae 195-211
+  s_31e01cc6f46a59::t_1ea3997e23a351 1002
+  s_31e01cc6f46a59::t_51e57cf2a246cf 1005
+README.md
+  s_296fdb9923ff57::t_6171ed94d8ee3c 15-16
+packages/core/src/pageHead.ts
+  s_31e01cc6f46a59::t_609068fb0a6ec6 32-37,45-46,48-52
+  s_31e01cc6f46a59::t_5fd90cb43b8142 64
+apps/web/src/pages/EditPage.tsx
+  s_296fdb9923ff57::t_205c7cba10f246 254
+  s_296fdb9923ff57::t_3bcef34ee0ff2b 300
+  s_296fdb9923ff57::t_9e1dac0d01c370 285
+  s_296fdb9923ff57::t_7f08a1b72a2b77 346
+packages/templates/src/registry.ts
+  s_296fdb9923ff57::t_f0ea57e02cf863 55
+  s_296fdb9923ff57::t_61b56814e0b08f 145
+  s_296fdb9923ff57::t_8b4cc36c3351cb 176
+  s_296fdb9923ff57::t_e6a14872de87e4 25
+  s_296fdb9923ff57::t_75bf436e66e739 87
+  s_296fdb9923ff57::t_94b99db4f410ce 206
+  s_296fdb9923ff57::t_2e797a448f0bdc 236
+apps/web/src/pages/TemplateHubPage.tsx
+  s_296fdb9923ff57::t_cac94b0f7d08c2 124
+  s_296fdb9923ff57::t_9be2fab26d1d20 4-7,56,72,74-84,132,135-144,146-154
+  s_296fdb9923ff57::t_26df8c9b92b007 145
+  s_296fdb9923ff57::t_82c19f7e581abd 9
+  s_296fdb9923ff57::t_0f933b7a89fa4f 59
+apps/web/src/styles.css
+  s_296fdb9923ff57::t_ba299fcfe92b5e 53-55,57-61,64-71,73-84,87-92,95-96,99-129,135-137,140-200,202-243
+  s_296fdb9923ff57::t_422890fbaab4d0 399
+  s_296fdb9923ff57::t_ad2be0f8c9c43e 363-366
+  s_296fdb9923ff57::t_407ee28070d621 130-134,138-139
+  s_31e01cc6f46a59::t_73895949b37009 501
+  s_31e01cc6f46a59::t_887f2506e6cb5f 777-781,783-792,801-802,805-808,810-824
+  s_296fdb9923ff57::t_efe4ad9334702d 31-34
+  s_31e01cc6f46a59::t_1e528f4f8ff79a 629-630
+apps/web/public/template-thumbs/README.md
+  s_296fdb9923ff57::t_bb2f2a7efa3681 1-5
+docs/AGENT_EXPERIENCE.md
+  s_31e01cc6f46a59::t_69b06a5d83f9c1 149-150
+  s_31e01cc6f46a59::t_df960d939882cc 167-168
+  s_31e01cc6f46a59::t_a73755a0342aaf 96-139
+apps/web/src/api.ts
+  s_296fdb9923ff57::t_2db20d3590d80f 9
+  s_296fdb9923ff57::t_78afd952b1714a 8
+data/templates-homepage.json
+  s_296fdb9923ff57::t_bb11050b387110 6-261,264-341,344-379,382-424,432-434
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f061c7c91a1edbb5ba1124e736ccb7023b5f1b6",
+  "prompts": {},
+  "sessions": {
+    "s_296fdb9923ff57": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e1db278-0d4c-4440-b11c-855e2581682c",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_31e01cc6f46a59": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "94cfc685-fc8e-4621-8497-6b77b9622b2a",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    }
+  }
+}
