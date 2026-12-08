@@ -48,3 +48,11 @@
 
 - `packages/core/src/bihuajializiLayout.ts`
 - `generate.ts`：`strokeBandStyle === "bihuajializi"`
+
+## 验收（2026-12-08）
+
+本地编辑页：http://localhost:5173/edit/bihuajializi
+
+- [x] 表单默认值 / 占位符与 `registry.ts` 一致
+- [x] 实时预览、`POST /api/preview` 返回 200
+- [x] 已登记 `docs/TEMPLATE_STATUS.md`「已可用」

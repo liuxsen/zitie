@@ -31,7 +31,7 @@ export interface TemplateItem {
     pyzdContentMode?: "normal" | "word" | "idiom";
     showStrokeCount?: boolean;
     fillPageTail?: boolean;
-    pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+    pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
     englishFontFile?: string;
   };
 }
@@ -64,9 +64,12 @@ export type LayoutPayload = {
   strokeHighlightColor?: string;
   paperMarginsMm?: { top: number; right: number; bottom: number; left: number };
   fillPageTail?: boolean;
-  pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
   englishFontFile?: string;
   mathOperator?: string;
+  mathBorrowMax?: number;
+  mathColGapTenthsMm?: number;
+  mathRowGapTenthsMm?: number;
   mathBlankPosition?: number;
   mathRowsPerPage?: number;
   mathProblemsPerRow?: number;

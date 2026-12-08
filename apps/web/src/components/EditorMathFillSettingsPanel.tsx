@@ -1,6 +1,9 @@
 import {
+  CSFJSF_QUICK_PRESETS,
+  generateCsfjsfWordsString,
   generateMathWordsString,
   MATH_FILL_QUICK_PRESETS,
+  type CsfjsfPreset,
   type LayoutConfig,
   type MathFillPreset,
 } from "@nqez/core";
@@ -86,6 +89,12 @@ export type EditorMathFillSettingsPanelProps = {
   onGridColorChange: (v: string) => void;
   /** sxlstklxt 三连数，仅加减 */
   chainMode?: boolean;
+  /** csfjsf 凑十法借十法 */
+  csfjsfMode?: boolean;
+  mathBorrowMax?: number;
+  onMathBorrowMaxChange?: (v: number) => void;
+  sampleColor?: string;
+  onSampleColorChange?: (v: string) => void;
   className?: string;
 };
 
@@ -162,10 +171,15 @@ export function EditorMathFillSettingsPanel({
   gridColor,
   onGridColorChange,
   chainMode = false,
+  csfjsfMode = false,
+  mathBorrowMax = 29,
+  onMathBorrowMaxChange,
+  sampleColor = "#000000",
+  onSampleColorChange,
   className,
 }: EditorMathFillSettingsPanelProps) {
   const blankOptions = chainMode ? BLANK_OPTIONS_CHAIN : BLANK_OPTIONS_BINARY;
-  const operatorOptions = chainMode ? OPERATOR_OPTIONS_CHAIN : OPERATOR_OPTIONS;
+  const operatorOptions = csfjsfMode || chainMode ? OPERATOR_OPTIONS_CHAIN : OPERATOR_OPTIONS;
   type MathDraft = {
     mathMin: number;
     mathMax: number;
@@ -206,8 +220,40 @@ export function EditorMathFillSettingsPanel({
     };
   }
 
+  function csfjsfLayoutOverrides(
+    borrowMax: number,
+    operator = mathOperator
+  ): Partial<LayoutPayload> & Partial<LayoutConfig> {
+    return {
+      pageLayout: "csfjsf",
+      mathOperator: operator as LayoutConfig["mathOperator"],
+      mathProblemsPerRow,
+      mathBorrowMax: borrowMax,
+    };
+  }
+
+  function regenerateCsfjsf(borrowMax: number, operator?: string) {
+    const op = operator ?? mathOperator;
+    onWordsChange(
+      generateCsfjsfWordsString(
+        buildCoreLayout(layout, csfjsfLayoutOverrides(borrowMax, op))
+      )
+    );
+  }
+
   function regenerateProblems() {
+    if (csfjsfMode) {
+      regenerateCsfjsf(mathBorrowMax);
+      return;
+    }
     regenerateWithDraft(currentDraft());
+  }
+
+  function applyCsfjsfPreset(preset: CsfjsfPreset) {
+    onMathBorrowMaxChange?.(preset.mathBorrowMax);
+    onMathOperatorChange(preset.mathOperator);
+    if (preset.titleSuggestion) onTitleStrChange(preset.titleSuggestion);
+    regenerateCsfjsf(preset.mathBorrowMax, preset.mathOperator);
   }
 
   function applyQuickPreset(preset: MathFillPreset) {
@@ -233,11 +279,32 @@ export function EditorMathFillSettingsPanel({
   return (
     <aside className={cn("editor-form-col no-print flex flex-col gap-3", className)}>
       <div className="rounded-md border border-border bg-muted/30 p-2.5 text-[0.72rem] leading-snug text-muted-foreground">
-        {chainMode
-          ? "三连数加减填空；运算符仅支持加、减。点「换一批」按范围重新随机出题。"
-          : "点快捷出题一键设范围并换题；下方可微调随机数。结果大于/小于仅加、乘法生效，0 为不限制。"}
+        {csfjsfMode
+          ? "点快捷出题选择范围并随机生成；首段数字为借十被减数上限。其后可手写 a+b / a-b。「换一批」在保留上限时重新随机。"
+          : chainMode
+            ? "三连数加减填空；运算符仅支持加、减。点「换一批」按范围重新随机出题。"
+            : "点快捷出题一键设范围并换题；下方可微调随机数。结果大于/小于仅加、乘法生效，0 为不限制。"}
       </div>
 
+      {csfjsfMode ? (
+        <div className="flex flex-col gap-2">
+          <Label className="text-xs font-normal text-muted-foreground">快捷出题</Label>
+          <div className="flex flex-wrap gap-1.5">
+            {CSFJSF_QUICK_PRESETS.map((p) => (
+              <Button
+                key={p.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 text-xs"
+                onClick={() => applyCsfjsfPreset(p)}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-col gap-2">
         <Label className="text-xs font-normal text-muted-foreground">快捷出题</Label>
         <div className="flex flex-wrap gap-1.5">
@@ -271,7 +338,9 @@ export function EditorMathFillSettingsPanel({
           </div>
         ) : null}
       </div>
+      )}
 
+      {!csfjsfMode ? (
       <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm">
         <span className="text-muted-foreground">随机数</span>
         <Input
@@ -319,6 +388,26 @@ export function EditorMathFillSettingsPanel({
           换一批
         </Button>
       </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm">
+          <span className="text-muted-foreground">借十被减数≤</span>
+          <Input
+            type="number"
+            className="h-8 w-14 px-1 text-center"
+            min={10}
+            max={99}
+            value={mathBorrowMax}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (onMathBorrowMaxChange) onMathBorrowMaxChange(v);
+            }}
+            title="借十法随机被减数上限"
+          />
+          <Button type="button" variant="secondary" size="sm" onClick={regenerateProblems}>
+            换一批
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="math-words" className="text-xs font-normal text-muted-foreground">
@@ -378,36 +467,40 @@ export function EditorMathFillSettingsPanel({
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="math-blank" className="text-xs font-normal text-muted-foreground">
-            填空位置
-          </Label>
-          <select
-            id="math-blank"
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
-            value={mathBlankPosition}
-            onChange={(e) => onMathBlankPositionChange(Number(e.target.value))}
-          >
-            {blankOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="math-rows" className="text-xs font-normal text-muted-foreground">
-            一页几行
-          </Label>
-          <Input
-            id="math-rows"
-            type="number"
-            min={1}
-            max={60}
-            value={mathRowsPerPage}
-            onChange={(e) => onMathRowsPerPageChange(Number(e.target.value))}
-          />
-        </div>
+        {!csfjsfMode ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-blank" className="text-xs font-normal text-muted-foreground">
+              填空位置
+            </Label>
+            <select
+              id="math-blank"
+              className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              value={mathBlankPosition}
+              onChange={(e) => onMathBlankPositionChange(Number(e.target.value))}
+            >
+              {blankOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {!csfjsfMode ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-rows" className="text-xs font-normal text-muted-foreground">
+              一页几行
+            </Label>
+            <Input
+              id="math-rows"
+              type="number"
+              min={1}
+              max={60}
+              value={mathRowsPerPage}
+              onChange={(e) => onMathRowsPerPageChange(Number(e.target.value))}
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-cols" className="text-xs font-normal text-muted-foreground">
             一行几题
@@ -421,19 +514,21 @@ export function EditorMathFillSettingsPanel({
             onChange={(e) => onMathProblemsPerRowChange(Number(e.target.value))}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="math-pages" className="text-xs font-normal text-muted-foreground">
-            生成页数
-          </Label>
-          <Input
-            id="math-pages"
-            type="number"
-            min={1}
-            max={30}
-            value={mathPageCount}
-            onChange={(e) => onMathPageCountChange(Number(e.target.value))}
-          />
-        </div>
+        {!csfjsfMode ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-pages" className="text-xs font-normal text-muted-foreground">
+              生成页数
+            </Label>
+            <Input
+              id="math-pages"
+              type="number"
+              min={1}
+              max={30}
+              value={mathPageCount}
+              onChange={(e) => onMathPageCountChange(Number(e.target.value))}
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-fsize" className="text-xs font-normal text-muted-foreground">
             算式字号%
@@ -447,29 +542,45 @@ export function EditorMathFillSettingsPanel({
             onChange={(e) => onMathFontScaleChange(Number(e.target.value))}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="math-justify" className="text-xs font-normal text-muted-foreground">
-            对齐类型
-          </Label>
-          <select
-            id="math-justify"
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
-            value={mathJustify}
-            onChange={(e) => onMathJustifyChange(e.target.value)}
-          >
-            {JUSTIFY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {!csfjsfMode ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-justify" className="text-xs font-normal text-muted-foreground">
+              对齐类型
+            </Label>
+            <select
+              id="math-justify"
+              className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              value={mathJustify}
+              onChange={(e) => onMathJustifyChange(e.target.value)}
+            >
+              {JUSTIFY_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
+        {csfjsfMode && onSampleColorChange ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-ybzc" className="text-xs font-normal text-muted-foreground">
+              样字颜色
+            </Label>
+            <Input
+              id="math-ybzc"
+              type="color"
+              className="h-9 w-full cursor-pointer p-1"
+              value={sampleColor}
+              onChange={(e) => onSampleColorChange(e.target.value)}
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-tc" className="text-xs font-normal text-muted-foreground">
-            描字颜色
+            {csfjsfMode ? "强调色（如「10」）" : "描字颜色"}
           </Label>
           <Input
             id="math-tc"
@@ -481,7 +592,7 @@ export function EditorMathFillSettingsPanel({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-gc" className="text-xs font-normal text-muted-foreground">
-            填空框线色
+            {csfjsfMode ? "格子线色" : "填空框线色"}
           </Label>
           <Input
             id="math-gc"

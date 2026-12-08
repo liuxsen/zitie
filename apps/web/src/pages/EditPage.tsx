@@ -1,4 +1,8 @@
-import { generateMathWordsString, NQEZ_DEFAULT_ENGLISH_FONT_FILE } from "@nqez/core";
+import {
+  generateCsfjsfWordsString,
+  generateMathWordsString,
+  NQEZ_DEFAULT_ENGLISH_FONT_FILE,
+} from "@nqez/core";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createSheet, fetchTemplate, type LayoutPayload } from "../api";
@@ -75,12 +79,17 @@ export function EditPage() {
   const [mathPageCount, setMathPageCount] = useState(1);
   const [mathFontScale, setMathFontScale] = useState(100);
   const [mathJustify, setMathJustify] = useState("space-between");
+  const [mathBorrowMax, setMathBorrowMax] = useState(29);
   const [mathFillStyle, setMathFillStyle] = useState<"binary" | "chain">("binary");
   const [englishFontFile, setEnglishFontFile] = useState<string>(NQEZ_DEFAULT_ENGLISH_FONT_FILE);
   const [submitting, setSubmitting] = useState(false);
 
+  const isCsfjsf = slug === "csfjsf" || pageLayout === "csfjsf";
   const isMathFill =
-    slug === "sjstklxt" || slug === "sxlstklxt" || pageLayout === "mathFill";
+    slug === "sjstklxt" ||
+    slug === "sxlstklxt" ||
+    pageLayout === "mathFill" ||
+    isCsfjsf;
   const isEnsxsg = slug === "ensxsg" || pageLayout === "ensxsg";
   const isChainMath = mathFillStyle === "chain" || slug === "sxlstklxt";
 
@@ -105,10 +114,16 @@ export function EditPage() {
         const isMathTpl =
           slug === "sjstklxt" ||
           slug === "sxlstklxt" ||
-          dl?.pageLayout === "mathFill";
+          slug === "csfjsf" ||
+          dl?.pageLayout === "mathFill" ||
+          dl?.pageLayout === "csfjsf";
         if (isMathTpl) {
           setTitleStr(
-            slug === "sxlstklxt" ? "连数填空练习题" : "填空练习题"
+            slug === "csfjsf"
+              ? "凑十法练习题"
+              : slug === "sxlstklxt"
+                ? "连数填空练习题"
+                : "填空练习题"
           );
           setWords(typeof t.defaultWords === "string" ? t.defaultWords : "");
         } else if (t.defaultWords) {
@@ -154,6 +169,7 @@ export function EditPage() {
         if (typeof dl?.mathPageCount === "number") setMathPageCount(dl.mathPageCount);
         if (typeof dl?.mathFontScale === "number") setMathFontScale(dl.mathFontScale);
         if (typeof dl?.mathJustify === "string") setMathJustify(dl.mathJustify);
+        if (typeof dl?.mathBorrowMax === "number") setMathBorrowMax(dl.mathBorrowMax);
         if (typeof dl?.englishFontFile === "string") setEnglishFontFile(dl.englishFontFile as string);
         if (dl?.mathFillStyle === "chain" || slug === "sxlstklxt") {
           setMathFillStyle("chain");
@@ -167,6 +183,39 @@ export function EditPage() {
 
   useEffect(() => {
     if (loading || !isMathFill || words.trim()) return;
+    if (isCsfjsf) {
+      setWords(
+        generateCsfjsfWordsString({
+          templateId: "csfjsf",
+          pageLayout: "csfjsf",
+          paper: paper as "A4-portrait",
+          grid: "none",
+          colsPerRow: mathProblemsPerRow,
+          traceRows: 0,
+          blankRows: mathRowsPerPage,
+          cellMm: 0,
+          sampleColor,
+          traceColor,
+          gridColor,
+          paperMarginsMm: { top: 15, right: 15, bottom: 17, left: 15 },
+          fontFamily: "KaiTi, serif",
+          fontSizePt: 28,
+          showPinyin: false,
+          showStrokeOrder: false,
+          strokeOrderMode: "grid",
+          cborder: "2-10",
+          fillPageTail: false,
+          mathOperator: mathOperator as "+-",
+          mathProblemsPerRow,
+          mathPageCount,
+          mathFontScale,
+          mathBorrowMax,
+          mathColGapTenthsMm: 120,
+          mathRowGapTenthsMm: 140,
+        })
+      );
+      return;
+    }
     setWords(
       generateMathWordsString({
         templateId: slug,
@@ -205,7 +254,7 @@ export function EditPage() {
         mathBoxRadiusPx: 4,
       })
     );
-  }, [loading, isMathFill]);
+  }, [loading, isMathFill, isCsfjsf]);
 
   const layout: LayoutPayload = useMemo(
     () =>
@@ -213,17 +262,19 @@ export function EditPage() {
         ? {
             paper,
             grid: "none",
-            pageLayout: "mathFill",
+            pageLayout: isCsfjsf ? "csfjsf" : "mathFill",
             colsPerRow: mathProblemsPerRow,
             blankRows: mathRowsPerPage,
             traceRows: 0,
             cellMm: 0,
+            sampleColor: isCsfjsf ? sampleColor : undefined,
             traceColor,
             gridColor,
             showStrokeOrder: false,
             showPinyin: false,
             strokeOrderMode: "grid",
             fillPageTail: false,
+            cborder: isCsfjsf ? "2-10" : undefined,
             mathMin,
             mathMax,
             mathResultMin,
@@ -238,6 +289,9 @@ export function EditPage() {
             mathColGapPx: 50,
             mathBoxRadiusPx: 4,
             mathFillStyle: isChainMath ? "chain" : "binary",
+            mathBorrowMax: isCsfjsf ? mathBorrowMax : undefined,
+            mathColGapTenthsMm: isCsfjsf ? 120 : undefined,
+            mathRowGapTenthsMm: isCsfjsf ? 140 : undefined,
           }
         : isEnsxsg
           ? {
@@ -314,6 +368,8 @@ export function EditPage() {
       mathFontScale,
       mathJustify,
       isChainMath,
+      isCsfjsf,
+      mathBorrowMax,
       pageLayout,
       isEnsxsg,
       englishFontFile,
@@ -487,6 +543,11 @@ export function EditPage() {
             gridColor={gridColor}
             onGridColorChange={setGridColor}
             chainMode={isChainMath}
+            csfjsfMode={isCsfjsf}
+            mathBorrowMax={mathBorrowMax}
+            onMathBorrowMaxChange={isCsfjsf ? setMathBorrowMax : undefined}
+            sampleColor={sampleColor}
+            onSampleColorChange={isCsfjsf ? setSampleColor : undefined}
           />
         ) : isEnsxsg ? (
           <EditorEnsxsgSettingsPanel

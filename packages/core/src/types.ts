@@ -63,8 +63,8 @@ export interface LayoutConfig {
   cborder?: string;
   /** nqez `tcwy`：页底剩余高度用空格练 (band 模式默认 true) */
   fillPageTail?: boolean;
-  /** `article`：文章流式满页格子（wenzlx / wzlz 等）；`mathFill`：加减乘除填空（sjstklxt） */
-  pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+  /** `article`：文章流式满页格子（wenzlx / wzlz 等）；`mathFill`：加减乘除填空（sjstklxt）；`csfjsf`：凑十法借十法 */
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
   /** nqez `fonttype`，如 `HengShuiTi1.woff`（ensxsg / 英文模板） */
   englishFontFile?: string;
   /** nqez ensxsg `gzhjj`：词句块间距，单位为 0.1mm（88 = 8.8mm） */
@@ -95,6 +95,12 @@ export interface LayoutConfig {
   mathBoxRadiusPx?: number;
   /** nqez `yeshu` */
   mathPageCount?: number;
+  /** csfjsf：借十法随机被减数上限（词表首段数字可覆盖） */
+  mathBorrowMax?: number;
+  /** csfjsf：nqez `zkljj`，列间距 0.1mm */
+  mathColGapTenthsMm?: number;
+  /** csfjsf：nqez `gzhjj`，行间距 0.1mm */
+  mathRowGapTenthsMm?: number;
   /** pyzdyszlx：下一字另起一行 vs 同行继续 */
   pyCharBreak?: PyCharBreak;
   /** pyzdyszlx：显示首行自定义四线格（内容来自练字 `#音1,音2` 行） */

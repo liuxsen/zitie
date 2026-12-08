@@ -61,6 +61,9 @@ export function defaultLayout(
     mathBoxRadiusPx: t?.defaultLayout.mathBoxRadiusPx,
     mathPageCount: t?.defaultLayout.mathPageCount,
     mathFillStyle: t?.defaultLayout.mathFillStyle,
+    mathBorrowMax: t?.defaultLayout.mathBorrowMax,
+    mathColGapTenthsMm: t?.defaultLayout.mathColGapTenthsMm,
+    mathRowGapTenthsMm: t?.defaultLayout.mathRowGapTenthsMm,
     englishFontFile: t?.defaultLayout.englishFontFile,
   };
   const merged = { ...base, ...(overrides ?? {}) };

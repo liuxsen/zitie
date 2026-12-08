@@ -34,6 +34,12 @@ import {
   mathProblemsPerPage,
   paginateMathProblems,
 } from "./mathFillLayout.js";
+import {
+  buildCsfjsfPage,
+  csfjsfContentMetrics,
+  ensureCsfjsfProblems,
+  paginateCsfjsfProblems,
+} from "./csfjsfLayout.js";
 import { parseSxydsztWords } from "./sxydsztWords.js";
 import { renderHanziStrokesSvg, type HanziStrokeData } from "./stroke.js";
 import type { GenerateInput, GenerateResult, LayoutConfig } from "./types.js";
@@ -200,6 +206,7 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
 
   const useArticle = layout.pageLayout === "article";
   const useMathFill = layout.pageLayout === "mathFill";
+  const useCsfjsf = layout.pageLayout === "csfjsf";
   const useEnsxsg = layout.pageLayout === "ensxsg";
   const ensxsgLines = useEnsxsg ? parseEnsxsgLines(input.words) : null;
 
@@ -222,6 +229,41 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
         buildEnsxsgPage(
           slice.length ? slice : [{ english: " " }],
           layout,
+          pageIndex,
+          layout.paper,
+          title,
+          input.headContent
+        )
+      );
+      pageIndex++;
+    }
+  } else if (useCsfjsf) {
+    const metrics = csfjsfContentMetrics(
+      layout,
+      layout.paper,
+      !!titles[0],
+      input.headContent
+    );
+    const problems = ensureCsfjsfProblems(
+      input.words,
+      layout,
+      metrics.innerW,
+      metrics.contentH
+    );
+    const slices = paginateCsfjsfProblems(
+      problems,
+      layout,
+      metrics.innerW,
+      metrics.contentH
+    );
+    for (const slice of slices) {
+      const title =
+        titles[pageIndex] ??
+        (pageIndex === 0 && titles.length === 0 ? "凑十法练习题" : undefined);
+      pages.push(
+        buildCsfjsfPage(
+          layout,
+          slice,
           pageIndex,
           layout.paper,
           title,
