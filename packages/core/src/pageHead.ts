@@ -3,17 +3,42 @@ import {
   type PageContentBox,
 } from "./pageBorder.js";
 
-/** nqez `headcont` 如 `[姓名：][年月日]` */
-export function parseNqezHeadSlots(
-  raw?: string
-): { showName: boolean; showClass: boolean; showDate: boolean } | null {
+export interface NqezHeadSlots {
+  showName: boolean;
+  showClass: boolean;
+  showDate: boolean;
+  nameLabel: string;
+  classLabel: string;
+  dateLabel: string;
+}
+
+/** nqez `headcont` 如 `[姓名：][年月日]` 或 ensxsg `[Name：][Date：]` */
+export function parseNqezHeadSlots(raw?: string): NqezHeadSlots | null {
   const s = raw?.trim();
   if (!s) return null;
-  const showName = s.includes("[姓名：]");
-  const showClass = s.includes("[班级：]");
-  const showDate = s.includes("[年月日]");
+  const english = /\[Name[：:]\]/i.test(s);
+  const showName = s.includes("[姓名：]") || english;
+  const showClass = s.includes("[班级：]") || /\[Class[：:]\]/i.test(s);
+  const showDate = s.includes("[年月日]") || /\[Date[：:]\]/i.test(s);
   if (!showName && !showClass && !showDate) return null;
-  return { showName, showClass, showDate };
+  if (english) {
+    return {
+      showName,
+      showClass,
+      showDate,
+      nameLabel: "Name：",
+      classLabel: "Class：",
+      dateLabel: "Date：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;",
+    };
+  }
+  return {
+    showName,
+    showClass,
+    showDate,
+    nameLabel: "姓名：",
+    classLabel: "班级：",
+    dateLabel: "  年  月  日",
+  };
 }
 
 export { NQEZ_HEAD_ROW_H_PX };
@@ -42,7 +67,7 @@ export function renderNqezPageHeadHtml(
   box: PageContentBox,
   pageWidth: number,
   color: string,
-  slots: { showName: boolean; showClass: boolean; showDate: boolean },
+  slots: NqezHeadSlots,
   align?: PageHeadAlignBox
 ): string {
   const left = align?.leftPx ?? box.marginL;
@@ -50,13 +75,15 @@ export function renderNqezPageHeadHtml(
     0,
     align?.widthPx ?? pageWidth - box.marginL - box.marginR
   );
-  const col = (on: boolean, label: string) =>
-    on ? `<div>${headEscape(label)}</div>` : `<div></div>`;
+  const col = (on: boolean, label: string, allowHtml = false) => {
+    if (!on) return `<div></div>`;
+    return `<div>${allowHtml ? label : headEscape(label)}</div>`;
+  };
 
   const inner = [
-    col(slots.showName, "姓名："),
-    col(slots.showClass, "班级："),
-    col(slots.showDate, "  年  月  日"),
+    col(slots.showName, slots.nameLabel),
+    col(slots.showClass, slots.classLabel),
+    col(slots.showDate, slots.dateLabel, slots.dateLabel.includes("&nbsp;")),
   ].join("");
 
   const style = [
@@ -89,5 +116,11 @@ export function renderNqezPageHead(
   color: string,
   slots: { showName: boolean; showClass: boolean; showDate: boolean }
 ): string {
-  return renderNqezPageHeadHtml(box, pageWidth, color, slots);
+  const full: NqezHeadSlots = {
+    ...slots,
+    nameLabel: "姓名：",
+    classLabel: "班级：",
+    dateLabel: "  年  月  日",
+  };
+  return renderNqezPageHeadHtml(box, pageWidth, color, full);
 }

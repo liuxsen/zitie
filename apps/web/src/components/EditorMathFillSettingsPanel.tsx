@@ -1,0 +1,497 @@
+import {
+  generateMathWordsString,
+  MATH_FILL_QUICK_PRESETS,
+  type LayoutConfig,
+  type MathFillPreset,
+} from "@nqez/core";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import type { LayoutPayload } from "../api";
+
+const OPERATOR_OPTIONS = [
+  { value: "+", label: "加法" },
+  { value: "-", label: "减法" },
+  { value: "+-", label: "加减随机" },
+  { value: "×", label: "乘法" },
+  { value: "÷", label: "除法" },
+  { value: "×÷", label: "乘除随机" },
+] as const;
+
+const BLANK_OPTIONS_BINARY = [
+  { value: 3, label: "等号后填空（求结果）" },
+  { value: 6, label: "等号前填空（两项中随机缺一项）" },
+  { value: 1, label: "等号前·缺第一个数" },
+  { value: 2, label: "等号前·缺第二个数" },
+  { value: 5, label: "全随机（等号前或后）" },
+] as const;
+
+const BLANK_OPTIONS_CHAIN = [
+  { value: 3, label: "右边（求结果）" },
+  { value: 1, label: "左边（缺第一个数）" },
+  { value: 2, label: "中间（缺中间某一项）" },
+  { value: 4, label: "左中随机" },
+  { value: 5, label: "全随机" },
+] as const;
+
+const OPERATOR_OPTIONS_CHAIN = [
+  { value: "+", label: "加法" },
+  { value: "-", label: "减法" },
+  { value: "+-", label: "加减随机" },
+] as const;
+
+const JUSTIFY_OPTIONS = [
+  { value: "flex-start", label: "靠左" },
+  { value: "center", label: "居中" },
+  { value: "flex-end", label: "靠右" },
+  { value: "space-between", label: "两侧" },
+] as const;
+
+export type EditorMathFillSettingsPanelProps = {
+  placeholder: string;
+  words: string;
+  onWordsChange: (v: string) => void;
+  titleStr: string;
+  onTitleStrChange: (v: string) => void;
+  headCont: string;
+  onHeadContChange: (v: string) => void;
+  layout: LayoutPayload;
+  mathMin: number;
+  onMathMinChange: (v: number) => void;
+  mathMax: number;
+  onMathMaxChange: (v: number) => void;
+  mathResultMin: number;
+  onMathResultMinChange: (v: number) => void;
+  mathResultMax: number;
+  onMathResultMaxChange: (v: number) => void;
+  mathOperator: string;
+  onMathOperatorChange: (v: string) => void;
+  mathBlankPosition: number;
+  onMathBlankPositionChange: (v: number) => void;
+  mathRowsPerPage: number;
+  onMathRowsPerPageChange: (v: number) => void;
+  mathProblemsPerRow: number;
+  onMathProblemsPerRowChange: (v: number) => void;
+  mathPageCount: number;
+  onMathPageCountChange: (v: number) => void;
+  mathFontScale: number;
+  onMathFontScaleChange: (v: number) => void;
+  mathJustify: string;
+  onMathJustifyChange: (v: string) => void;
+  traceColor: string;
+  onTraceColorChange: (v: string) => void;
+  gridColor: string;
+  onGridColorChange: (v: string) => void;
+  /** sxlstklxt 三连数，仅加减 */
+  chainMode?: boolean;
+  className?: string;
+};
+
+function buildCoreLayout(
+  layout: LayoutPayload,
+  overrides: Partial<LayoutPayload>
+): LayoutConfig {
+  const chain = layout.mathFillStyle === "chain";
+  return {
+    templateId: chain ? "sxlstklxt" : "sjstklxt",
+    mathFillStyle: chain ? "chain" : "binary",
+    paper: (layout.paper as LayoutConfig["paper"]) ?? "A4-portrait",
+    grid: (layout.grid as LayoutConfig["grid"]) ?? "none",
+    colsPerRow: layout.colsPerRow ?? 3,
+    traceRows: 0,
+    blankRows: layout.blankRows ?? 10,
+    cellMm: 0,
+    sampleColor: layout.sampleColor ?? "#333",
+    traceColor: layout.traceColor ?? "#333",
+    gridColor: layout.gridColor ?? "#999",
+    strokeHighlightColor: "#ff9999",
+    paperMarginsMm: layout.paperMarginsMm ?? {
+      top: 15,
+      right: 15,
+      bottom: 17,
+      left: 15,
+    },
+    fontFamily: "KaiTi, serif",
+    fontSizePt: 28,
+    showPinyin: false,
+    showStrokeOrder: false,
+    strokeOrderMode: "grid",
+    cborder: "0-0",
+    fillPageTail: false,
+    pageLayout: "mathFill",
+    ...layout,
+    ...overrides,
+  } as LayoutConfig;
+}
+
+export function EditorMathFillSettingsPanel({
+  placeholder,
+  words,
+  onWordsChange,
+  titleStr,
+  onTitleStrChange,
+  headCont,
+  onHeadContChange,
+  layout,
+  mathMin,
+  onMathMinChange,
+  mathMax,
+  onMathMaxChange,
+  mathResultMin,
+  onMathResultMinChange,
+  mathResultMax,
+  onMathResultMaxChange,
+  mathOperator,
+  onMathOperatorChange,
+  mathBlankPosition,
+  onMathBlankPositionChange,
+  mathRowsPerPage,
+  onMathRowsPerPageChange,
+  mathProblemsPerRow,
+  onMathProblemsPerRowChange,
+  mathPageCount,
+  onMathPageCountChange,
+  mathFontScale,
+  onMathFontScaleChange,
+  mathJustify,
+  onMathJustifyChange,
+  traceColor,
+  onTraceColorChange,
+  gridColor,
+  onGridColorChange,
+  chainMode = false,
+  className,
+}: EditorMathFillSettingsPanelProps) {
+  const blankOptions = chainMode ? BLANK_OPTIONS_CHAIN : BLANK_OPTIONS_BINARY;
+  const operatorOptions = chainMode ? OPERATOR_OPTIONS_CHAIN : OPERATOR_OPTIONS;
+  type MathDraft = {
+    mathMin: number;
+    mathMax: number;
+    mathResultMin: number;
+    mathResultMax: number;
+    mathOperator: string;
+    mathRowsPerPage: number;
+    mathProblemsPerRow: number;
+    mathPageCount: number;
+  };
+
+  function regenerateWithDraft(draft: MathDraft) {
+    const cfg = buildCoreLayout(layout, {
+      mathMin: draft.mathMin,
+      mathMax: draft.mathMax,
+      mathResultMin: draft.mathResultMin,
+      mathResultMax: draft.mathResultMax,
+      mathOperator: draft.mathOperator as LayoutConfig["mathOperator"],
+      mathRowsPerPage: draft.mathRowsPerPage,
+      mathProblemsPerRow: draft.mathProblemsPerRow,
+      mathPageCount: draft.mathPageCount,
+      blankRows: draft.mathRowsPerPage,
+      colsPerRow: draft.mathProblemsPerRow,
+    });
+    onWordsChange(generateMathWordsString(cfg));
+  }
+
+  function currentDraft(): MathDraft {
+    return {
+      mathMin,
+      mathMax,
+      mathResultMin,
+      mathResultMax,
+      mathOperator,
+      mathRowsPerPage,
+      mathProblemsPerRow,
+      mathPageCount,
+    };
+  }
+
+  function regenerateProblems() {
+    regenerateWithDraft(currentDraft());
+  }
+
+  function applyQuickPreset(preset: MathFillPreset) {
+    onMathMinChange(preset.mathMin);
+    onMathMaxChange(preset.mathMax);
+    onMathResultMinChange(preset.mathResultMin);
+    onMathResultMaxChange(preset.mathResultMax);
+    onMathOperatorChange(preset.mathOperator);
+    if (preset.titleSuggestion) onTitleStrChange(preset.titleSuggestion);
+    regenerateWithDraft({
+      ...currentDraft(),
+      mathMin: preset.mathMin,
+      mathMax: preset.mathMax,
+      mathResultMin: preset.mathResultMin,
+      mathResultMax: preset.mathResultMax,
+      mathOperator: preset.mathOperator,
+    });
+  }
+
+  const addSubPresets = MATH_FILL_QUICK_PRESETS.filter((p) => p.id.startsWith("addsub-"));
+  const otherPresets = MATH_FILL_QUICK_PRESETS.filter((p) => !p.id.startsWith("addsub-"));
+
+  return (
+    <aside className={cn("editor-form-col no-print flex flex-col gap-3", className)}>
+      <div className="rounded-md border border-border bg-muted/30 p-2.5 text-[0.72rem] leading-snug text-muted-foreground">
+        {chainMode
+          ? "三连数加减填空；运算符仅支持加、减。点「换一批」按范围重新随机出题。"
+          : "点快捷出题一键设范围并换题；下方可微调随机数。结果大于/小于仅加、乘法生效，0 为不限制。"}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label className="text-xs font-normal text-muted-foreground">快捷出题</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {addSubPresets.map((p) => (
+            <Button
+              key={p.id}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 px-2.5 text-xs"
+              onClick={() => applyQuickPreset(p)}
+            >
+              {p.label}
+            </Button>
+          ))}
+        </div>
+        {!chainMode ? (
+          <div className="flex flex-wrap gap-1.5">
+            {otherPresets.map((p) => (
+              <Button
+                key={p.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 text-xs"
+                onClick={() => applyQuickPreset(p)}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm">
+        <span className="text-muted-foreground">随机数</span>
+        <Input
+          type="number"
+          className="h-8 w-14 px-1 text-center"
+          min={1}
+          max={999}
+          value={mathMin}
+          onChange={(e) => onMathMinChange(Number(e.target.value))}
+          title="最小随机数"
+        />
+        <span>–</span>
+        <Input
+          type="number"
+          className="h-8 w-14 px-1 text-center"
+          min={2}
+          max={999}
+          value={mathMax}
+          onChange={(e) => onMathMaxChange(Number(e.target.value))}
+          title="最大随机数"
+        />
+        {!chainMode ? (
+          <>
+            <span className="text-muted-foreground">结果 &gt;</span>
+            <Input
+              type="number"
+              className="h-8 w-14 px-1 text-center"
+              min={0}
+              max={999}
+              value={mathResultMin}
+              onChange={(e) => onMathResultMinChange(Number(e.target.value))}
+            />
+            <span className="text-muted-foreground">&lt;</span>
+            <Input
+              type="number"
+              className="h-8 w-14 px-1 text-center"
+              min={0}
+              max={999}
+              value={mathResultMax}
+              onChange={(e) => onMathResultMaxChange(Number(e.target.value))}
+            />
+          </>
+        ) : null}
+        <Button type="button" variant="secondary" size="sm" onClick={regenerateProblems}>
+          换一批
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="math-words" className="text-xs font-normal text-muted-foreground">
+          题目内容（；分隔）
+        </Label>
+        <Textarea
+          id="math-words"
+          className="min-h-[72px] resize-y font-mono text-sm"
+          value={words}
+          onChange={(e) => onWordsChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-title" className="text-xs font-normal text-muted-foreground">
+            页头标题
+          </Label>
+          <Textarea
+            id="math-title"
+            rows={2}
+            value={titleStr}
+            onChange={(e) => onTitleStrChange(e.target.value)}
+            placeholder="填空练习题"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-head" className="text-xs font-normal text-muted-foreground">
+            页头内容
+          </Label>
+          <Textarea
+            id="math-head"
+            rows={2}
+            value={headCont}
+            onChange={(e) => onHeadContChange(e.target.value)}
+            placeholder="[姓名：][年月日]"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-op" className="text-xs font-normal text-muted-foreground">
+            运算符
+          </Label>
+          <select
+            id="math-op"
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            value={mathOperator}
+            onChange={(e) => onMathOperatorChange(e.target.value)}
+          >
+            {operatorOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-blank" className="text-xs font-normal text-muted-foreground">
+            填空位置
+          </Label>
+          <select
+            id="math-blank"
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            value={mathBlankPosition}
+            onChange={(e) => onMathBlankPositionChange(Number(e.target.value))}
+          >
+            {blankOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-rows" className="text-xs font-normal text-muted-foreground">
+            一页几行
+          </Label>
+          <Input
+            id="math-rows"
+            type="number"
+            min={1}
+            max={60}
+            value={mathRowsPerPage}
+            onChange={(e) => onMathRowsPerPageChange(Number(e.target.value))}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-cols" className="text-xs font-normal text-muted-foreground">
+            一行几题
+          </Label>
+          <Input
+            id="math-cols"
+            type="number"
+            min={1}
+            max={6}
+            value={mathProblemsPerRow}
+            onChange={(e) => onMathProblemsPerRowChange(Number(e.target.value))}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-pages" className="text-xs font-normal text-muted-foreground">
+            生成页数
+          </Label>
+          <Input
+            id="math-pages"
+            type="number"
+            min={1}
+            max={30}
+            value={mathPageCount}
+            onChange={(e) => onMathPageCountChange(Number(e.target.value))}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-fsize" className="text-xs font-normal text-muted-foreground">
+            算式字号%
+          </Label>
+          <Input
+            id="math-fsize"
+            type="number"
+            min={50}
+            max={150}
+            value={mathFontScale}
+            onChange={(e) => onMathFontScaleChange(Number(e.target.value))}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-justify" className="text-xs font-normal text-muted-foreground">
+            对齐类型
+          </Label>
+          <select
+            id="math-justify"
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            value={mathJustify}
+            onChange={(e) => onMathJustifyChange(e.target.value)}
+          >
+            {JUSTIFY_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-tc" className="text-xs font-normal text-muted-foreground">
+            描字颜色
+          </Label>
+          <Input
+            id="math-tc"
+            type="color"
+            className="h-9 w-full cursor-pointer p-1"
+            value={traceColor}
+            onChange={(e) => onTraceColorChange(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="math-gc" className="text-xs font-normal text-muted-foreground">
+            填空框线色
+          </Label>
+          <Input
+            id="math-gc"
+            type="color"
+            className="h-9 w-full cursor-pointer p-1"
+            value={gridColor}
+            onChange={(e) => onGridColorChange(e.target.value)}
+          />
+        </div>
+      </div>
+    </aside>
+  );
+}

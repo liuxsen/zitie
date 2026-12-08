@@ -6,6 +6,49 @@ export function mmToPx(mm: number): number {
   return mmToCssPx(mm);
 }
 
+/** 描边矩形时可省略的边（避免与相邻格或外框叠线） */
+export type GridBorderOmit = {
+  top?: boolean;
+  bottom?: boolean;
+  left?: boolean;
+  right?: boolean;
+};
+
+function svgBoxBorder(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  stroke: string,
+  omit?: GridBorderOmit
+): string {
+  if (!omit?.top && !omit?.bottom && !omit?.left && !omit?.right) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="1"/>`;
+  }
+  const parts: string[] = [];
+  if (!omit?.top) {
+    parts.push(
+      `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${stroke}" stroke-width="1"/>`
+    );
+  }
+  if (!omit?.bottom) {
+    parts.push(
+      `<line x1="${x}" y1="${y + h}" x2="${x + w}" y2="${y + h}" stroke="${stroke}" stroke-width="1"/>`
+    );
+  }
+  if (!omit?.left) {
+    parts.push(
+      `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + h}" stroke="${stroke}" stroke-width="1"/>`
+    );
+  }
+  if (!omit?.right) {
+    parts.push(
+      `<line x1="${x + w}" y1="${y}" x2="${x + w}" y2="${y + h}" stroke="${stroke}" stroke-width="1"/>`
+    );
+  }
+  return parts.join("\n");
+}
+
 export function gridLinesSvg(
   type: GridType,
   x: number,
@@ -40,20 +83,20 @@ export function gridLinesSvgNqezPyg28(
   y: number,
   widthPx: number,
   heightPx: number,
-  stroke: string
+  stroke: string,
+  borderOmit?: GridBorderOmit
 ): string {
   const w = widthPx;
   const h = heightPx;
   const rowStep = Math.round((h / 3) * 100) / 100;
-  const lineInsetX = 0.5;
   /** pinYinGeZi：`h=gw/2`，虚线 y 为 `i-h/2` → `i-gw/4`（默认 gw=1） */
   const y1 = y + rowStep - 0.25;
   const y2 = y + 2 * rowStep - 0.25;
   return [
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="1"/>`,
+    svgBoxBorder(x, y, w, h, stroke, borderOmit),
     `<g stroke="${stroke}" stroke-width="0.5" fill="none" stroke-dasharray="2 2">`,
-    `<line x1="${x + lineInsetX}" y1="${y1}" x2="${x + w - lineInsetX}" y2="${y1}"/>`,
-    `<line x1="${x + lineInsetX}" y1="${y2}" x2="${x + w - lineInsetX}" y2="${y2}"/>`,
+    `<line x1="${x}" y1="${y1}" x2="${x + w}" y2="${y1}"/>`,
+    `<line x1="${x}" y1="${y2}" x2="${x + w}" y2="${y2}"/>`,
     `</g>`,
   ].join("\n");
 }
@@ -68,7 +111,8 @@ export function nqezPyZiSvg(
   heightPx: number,
   stroke: string,
   textFill: string,
-  label: string
+  label: string,
+  borderOmit?: GridBorderOmit
 ): string {
   const w = widthPx;
   const h = heightPx;
@@ -77,7 +121,7 @@ export function nqezPyZiSvg(
   const tx = nqezPyg28TextDx(w);
   return [
     `<svg x="${pageX}" y="${pageY}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="visible">`,
-    gridLinesSvgNqezPyg28(0, 0, w, h, stroke),
+    gridLinesSvgNqezPyg28(0, 0, w, h, stroke, borderOmit),
     `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" fill="${textFill}" style="font-size:${fs}px" class="pyfont">${label}</text>`,
     `</svg>`,
   ].join("\n");
@@ -91,13 +135,14 @@ export function gridLinesSvgNqezTzg56(
   x: number,
   y: number,
   sizePx: number,
-  stroke: string
+  stroke: string,
+  borderOmit?: GridBorderOmit
 ): string {
   const s = sizePx;
   const cx = x + s / 2;
   const cy = y + s / 2;
   return [
-    `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="${stroke}" stroke-width="1"/>`,
+    svgBoxBorder(x, y, s, s, stroke, borderOmit),
     `<g stroke="${stroke}" stroke-width="0.5" fill="none" stroke-dasharray="2 2">`,
     `<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y + s}"/>`,
     `<line x1="${x}" y1="${cy}" x2="${x + s}" y2="${cy}"/>`,

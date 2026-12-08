@@ -17,7 +17,23 @@ import {
   paginateCiyuszWords,
   parseCiyuszWords,
 } from "./ciyuszLayout.js";
+import {
+  buildPyzdyszlxPage,
+  paginatePyzdyszlxChars,
+  parsePyzdyszlxWords,
+} from "./pyzdyszlxLayout.js";
 import { buildStrokeBandPage, paginateStrokeBandChars } from "./strokeBandLayout.js";
+import {
+  buildEnsxsgPage,
+  paginateEnsxsgBlocks,
+  parseEnsxsgLines,
+} from "./ensxsgLayout.js";
+import {
+  buildMathFillPage,
+  ensureMathProblemList,
+  mathProblemsPerPage,
+  paginateMathProblems,
+} from "./mathFillLayout.js";
 import { parseSxydsztWords } from "./sxydsztWords.js";
 import { renderHanziStrokesSvg, type HanziStrokeData } from "./stroke.js";
 import type { GenerateInput, GenerateResult, LayoutConfig } from "./types.js";
@@ -122,6 +138,7 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
   const useBihuajializi = layout.strokeBandStyle === "bihuajializi";
   const useCiyusz = layout.strokeBandStyle === "ciyusz";
   const useSxydszt = layout.strokeBandStyle === "sxydszt";
+  const usePyzdyszlx = layout.strokeBandStyle === "pyzdyszlx";
   const sxydsztParsed = useSxydszt ? parseSxydsztWords(input.words) : null;
   const sxydsztExtras =
     input.sxydsztExtras ?? sxydsztParsed?.extras ?? undefined;
@@ -129,13 +146,18 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
     ? parseBihuajializiWords(input.words)
     : null;
   const ciyuszWords = useCiyusz ? parseCiyuszWords(input.words) : null;
+  const pyzdParsed = usePyzdyszlx
+    ? parsePyzdyszlxWords(input.words, layout.pyzdContentMode ?? "normal")
+    : null;
   const chars = useBihuajializi
     ? bihuajializiSegments!.flatMap((s) => s.chars)
     : useCiyusz
       ? ciyuszAllChars(ciyuszWords!)
       : useSxydszt && sxydsztParsed
         ? sxydsztParsed.chars
-        : charsFromWords(input.words);
+        : usePyzdyszlx && pyzdParsed
+          ? pyzdParsed.chars
+          : charsFromWords(input.words);
   const strokeData = input.strokeData ?? {};
   const uniqueHan = useBihuajializi
     ? bihuajializiStrokeChars(bihuajializiSegments!)
@@ -148,9 +170,20 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
       (input.layout.showStrokeOrder ||
         useBihuajializi ||
         useJdsztLayout ||
-        useCiyusz) &&
+        useCiyusz ||
+        usePyzdyszlx) &&
       !strokeData[c]
   );
+  const pyzdPhrase =
+    usePyzdyszlx &&
+    (layout.pyzdContentMode === "word" || layout.pyzdContentMode === "idiom");
+  const pyzdLayout = usePyzdyszlx
+    ? {
+        ...layout,
+        showStrokeOrder: pyzdPhrase ? false : layout.showStrokeOrder,
+        showStrokeCount: pyzdPhrase ? false : layout.showStrokeCount,
+      }
+    : layout;
   const strokeCovered = uniqueHan.filter((c) => strokeData[c]).length;
 
   const useJdszt = layout.strokeBandStyle === "jdszt";
@@ -158,6 +191,7 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
     useJdszt ||
     (!useBihuajializi &&
       !useCiyusz &&
+      !usePyzdyszlx &&
       layout.showStrokeOrder &&
       (layout.strokeOrderMode === "band" ||
         layout.strokeBandStyle === "nogezi" ||
@@ -165,13 +199,62 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
         layout.strokeBandStyle === "sxydszt"));
 
   const useArticle = layout.pageLayout === "article";
+  const useMathFill = layout.pageLayout === "mathFill";
+  const useEnsxsg = layout.pageLayout === "ensxsg";
+  const ensxsgLines = useEnsxsg ? parseEnsxsgLines(input.words) : null;
 
   const titles = input.titleLines?.length ? input.titleLines : [];
   const pages: string[] = [];
   let offset = 0;
   let pageIndex = 0;
 
-  if (useCiyusz) {
+  if (useEnsxsg) {
+    const slices = paginateEnsxsgBlocks(
+      ensxsgLines!.length ? ensxsgLines! : [{ english: " " }],
+      layout,
+      layout.paper,
+      !!titles[0],
+      input.headContent
+    );
+    for (const slice of slices) {
+      const title = titles[pageIndex] ?? (pageIndex === 0 ? undefined : titles[pageIndex]);
+      pages.push(
+        buildEnsxsgPage(
+          slice.length ? slice : [{ english: " " }],
+          layout,
+          pageIndex,
+          layout.paper,
+          title,
+          input.headContent
+        )
+      );
+      pageIndex++;
+    }
+  } else if (useMathFill) {
+    const problems = ensureMathProblemList(input.words, layout);
+    const slices = paginateMathProblems(problems, layout);
+    for (const slice of slices) {
+      const title =
+        titles[pageIndex] ??
+        (pageIndex === 0 && titles.length === 0
+          ? layout.templateId === "sxlstklxt"
+            ? "连数填空练习题"
+            : "填空练习题"
+          : undefined);
+      pages.push(
+        buildMathFillPage(
+          layout,
+          slice,
+          pageIndex,
+          layout.paper,
+          title,
+          input.headContent,
+          pageIndex * mathProblemsPerPage(layout)
+        )
+      );
+      pageIndex++;
+    }
+  } else if (useCiyusz) {
     const slices = paginateCiyuszWords(
       ciyuszWords!.length ? ciyuszWords! : [" "],
       layout,
@@ -232,6 +315,28 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
       );
       pageIndex++;
     }
+  } else if (usePyzdyszlx && pyzdParsed) {
+    const slices = paginatePyzdyszlxChars(
+      pyzdParsed,
+      pyzdLayout,
+      layout.paper,
+      !!titles[0]
+    );
+    for (const slice of slices) {
+      const title = titles[pageIndex] ?? (pageIndex === 0 ? undefined : titles[pageIndex]);
+      pages.push(
+        buildPyzdyszlxPage(
+          pyzdLayout,
+          slice,
+          pageIndex,
+          strokeData,
+          layout.paper,
+          pyzdParsed.topPyByWord,
+          title
+        )
+      );
+      pageIndex++;
+    }
   } else if (useBand) {
     const slices = paginateStrokeBandChars(
       chars,
@@ -275,9 +380,13 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
     pages,
     meta: {
       pageCount: pages.length,
-      charCount: useCiyusz
-        ? ciyuszWords!.reduce((n, w) => n + [...w.replace(/\s/g, "")].length, 0)
-        : chars.length,
+      charCount: useEnsxsg
+        ? ensxsgLines!.length
+        : useMathFill
+        ? ensureMathProblemList(input.words, layout).length
+        : useCiyusz
+          ? ciyuszWords!.reduce((n, w) => n + [...w.replace(/\s/g, "")].length, 0)
+          : chars.length,
       strokeCovered,
       strokeMissing: strokeMissing.length ? strokeMissing : undefined,
     },

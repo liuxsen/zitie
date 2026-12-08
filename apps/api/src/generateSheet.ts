@@ -3,6 +3,7 @@ import {
   ciyuszAllChars,
   generateCopybook,
   NQEZ_KAITI_FONT_STACK,
+  nqezEnglishFontFamily,
   parseBihuajializiWords,
   parseCiyuszWords,
   type LayoutConfig,
@@ -40,12 +41,33 @@ export function defaultLayout(
     showStrokeOrder: t?.defaultLayout.showStrokeOrder ?? false,
     strokeOrderMode: t?.defaultLayout.strokeOrderMode ?? "grid",
     strokeBandStyle: t?.defaultLayout.strokeBandStyle,
+    pyCharBreak: t?.defaultLayout.pyCharBreak,
+    pyzdContentMode: t?.defaultLayout.pyzdContentMode,
     showStrokeCount: t?.defaultLayout.showStrokeCount ?? false,
     cborder: t?.defaultLayout.cborder ?? "0-0",
     fillPageTail: t?.defaultLayout.fillPageTail ?? true,
     pageLayout: t?.defaultLayout.pageLayout ?? "default",
+    mathOperator: t?.defaultLayout.mathOperator,
+    mathBlankPosition: t?.defaultLayout.mathBlankPosition,
+    mathRowsPerPage: t?.defaultLayout.mathRowsPerPage,
+    mathProblemsPerRow: t?.defaultLayout.mathProblemsPerRow,
+    mathMin: t?.defaultLayout.mathMin,
+    mathMax: t?.defaultLayout.mathMax,
+    mathResultMax: t?.defaultLayout.mathResultMax,
+    mathResultMin: t?.defaultLayout.mathResultMin,
+    mathJustify: t?.defaultLayout.mathJustify,
+    mathColGapPx: t?.defaultLayout.mathColGapPx,
+    mathFontScale: t?.defaultLayout.mathFontScale,
+    mathBoxRadiusPx: t?.defaultLayout.mathBoxRadiusPx,
+    mathPageCount: t?.defaultLayout.mathPageCount,
+    mathFillStyle: t?.defaultLayout.mathFillStyle,
+    englishFontFile: t?.defaultLayout.englishFontFile,
   };
-  return { ...base, ...(overrides ?? {}) };
+  const merged = { ...base, ...(overrides ?? {}) };
+  if (merged.pageLayout === "ensxsg") {
+    merged.fontFamily = nqezEnglishFontFamily(merged.englishFontFile);
+  }
+  return merged;
 }
 
 export async function buildSheet(body: {
@@ -61,6 +83,7 @@ export async function buildSheet(body: {
 
   const useBihuajializi = merged.strokeBandStyle === "bihuajializi";
   const useCiyusz = merged.strokeBandStyle === "ciyusz";
+  const usePyzdyszlx = merged.strokeBandStyle === "pyzdyszlx";
   const chars = useBihuajializi
     ? bihuajializiStrokeChars(parseBihuajializiWords(body.words))
     : useCiyusz
@@ -70,6 +93,7 @@ export async function buildSheet(body: {
     merged.showStrokeOrder ||
     useBihuajializi ||
     useCiyusz ||
+    usePyzdyszlx ||
     merged.strokeBandStyle === "jdszt"
       ? await loadStrokeData(chars)
       : {};

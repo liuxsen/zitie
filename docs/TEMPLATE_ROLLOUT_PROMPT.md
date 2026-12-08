@@ -93,6 +93,7 @@
 | 拼音格 | pinyin, kpyxz | `grid: pinyin` + showPinyin |
 | 横线/文章 | wenzlx, wzlz, pywz | 多列/流式排版（可能新建 layout 模块） |
 | 英文四线 | danci, endzm | `grid: hline` |
+| 英文词句 | ensxsg | `pageLayout: ensxsg` |
 | 数字方格 | shuzi, sjstklxt | 数字字形 + 可选算术格 |
 | 控笔 | kbxl | 图形 path 库，非汉字 stroke |
 

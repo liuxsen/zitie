@@ -131,13 +131,13 @@ export function pageContentBox(
 export function headReservePxForContent(headContent?: string): number {
   const s = headContent?.trim();
   if (!s) return 0;
-  if (
-    !s.includes("[姓名：]") &&
-    !s.includes("[班级：]") &&
-    !s.includes("[年月日]")
-  ) {
-    return 0;
-  }
+  const hasCn =
+    s.includes("[姓名：]") || s.includes("[班级：]") || s.includes("[年月日]");
+  const hasEn =
+    /\[Name[：:]\]/i.test(s) ||
+    /\[Class[：:]\]/i.test(s) ||
+    /\[Date[：:]\]/i.test(s);
+  if (!hasCn && !hasEn) return 0;
   return NQEZ_HEAD_ROW_H_PX;
 }
 

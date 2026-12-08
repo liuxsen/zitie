@@ -1,7 +1,7 @@
 # 模板接入进度
 
 登记总数（`data/templates-homepage.json`）：**58**  
-已接线（`packages/templates/src/registry.ts`）：**12**
+已接线（`packages/templates/src/registry.ts`）：**15**
 
 ## 已可用
 
@@ -19,11 +19,12 @@
 | pinyin | 拼音描红字帖 | pinyin |
 | shuzi | 数字字帖 | square |
 | danci | 英语单词描写 | hline |
+| ensxsg | 英文词句描字帖 | ensxsg 四线格 |
+| pyzdyszlx | 拼音自定字体生字帖 | 词语成语 / 双行拼音 + 描红临摹 |
 
 ## 建议下一批（同引擎可共用）
 
 1. **wzlz** — 横格线文章（article 变体）
-3. **pyzdyszlx** — 拼音自定生字（nogezi + 拼音）
 4. **dzqhxl** — 单字强化（qianghua 同 dyzszt）
 5. **kpyxz** — 拼音汉字描写（pinyin 扩展）
 

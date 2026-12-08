@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { editorPreviewScale, NQEZ_A4_CSS_PX, NQEZ_EDITOR_PREVIEW_MAX_W } from "@nqez/core";
 
 interface SheetPreviewProps {
@@ -7,6 +7,8 @@ interface SheetPreviewProps {
   /** 受控当前页（0-based）；不传则组件内部管理 */
   pageIndex?: number;
   onPageIndexChange?: (index: number) => void;
+  /** 预览顶栏左侧（生成、打印等） */
+  toolbarStart?: ReactNode;
 }
 
 /** 与 nqez 一致：内层 `.paper` 793.688×1122.52，编辑区 `.pagexg` 最大宽 680 */
@@ -15,6 +17,7 @@ export function SheetPreview({
   loading,
   pageIndex: pageIndexProp,
   onPageIndexChange,
+  toolbarStart,
 }: SheetPreviewProps) {
   const [internalIndex, setInternalIndex] = useState(0);
   const controlled = pageIndexProp !== undefined;
@@ -75,7 +78,13 @@ export function SheetPreview({
       onKeyDown={onKeyDown}
       aria-label="字帖预览，可用方向键翻页"
     >
-      <div className="sheet-preview-toolbar">
+      <div
+        className={
+          toolbarStart ? "sheet-preview-toolbar sheet-preview-toolbar--with-actions" : "sheet-preview-toolbar"
+        }
+      >
+        {toolbarStart ? <div className="sheet-preview-toolbar-actions">{toolbarStart}</div> : null}
+        <div className="sheet-preview-toolbar-pager">
         <button
           type="button"
           className="sheet-preview-pager-btn"
@@ -120,6 +129,7 @@ export function SheetPreview({
         >
           下一页 ›
         </button>
+        </div>
       </div>
 
       <p className="sheet-preview-size-hint">

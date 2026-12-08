@@ -7,6 +7,8 @@ export interface NqezPageWrapOptions {
   height: number;
   /** 无根 `<svg>` 标签，仅格子/笔顺等矢量片段 */
   bodySvgInner: string;
+  /** ensxsg 等：对标 nqez `.cont` HTML 字带（勿塞 foreignObject） */
+  bodyHtml?: string;
   headHtml?: string;
   titleHtml?: string;
   borderHtml?: string;
@@ -20,9 +22,14 @@ export function wrapNqezPageHtml(opts: NqezPageWrapOptions): string {
     opts.headHtml ?? "",
     opts.borderHtml ?? "",
     opts.titleHtml ?? "",
-    `<svg xmlns="http://www.w3.org/2000/svg" class="nqez-glyphs" style="position:absolute;left:0;top:0;display:block;z-index:3" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`,
-    bodySvgInner,
-    `</svg>`,
+    opts.bodyHtml ?? "",
+    bodySvgInner
+      ? [
+          `<svg xmlns="http://www.w3.org/2000/svg" class="nqez-glyphs" style="position:absolute;left:0;top:0;display:block;z-index:3" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`,
+          bodySvgInner,
+          `</svg>`,
+        ].join("\n")
+      : "",
     opts.footHtml ?? "",
     `</div>`,
   ].join("\n");

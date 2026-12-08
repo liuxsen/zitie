@@ -21,7 +21,14 @@ export type StrokeBandStyle =
   | "bihuajializi"
   | "jdszt"
   | "ciyusz"
-  | "sxydszt";
+  | "sxydszt"
+  | "pyzdyszlx";
+
+/** pyzdyszlx：一字块结束后下一字的排版 */
+export type PyCharBreak = "newline" | "inline";
+
+/** pyzdyszlx：普通（单字+笔画）/ 词语 / 成语 */
+export type PyzdContentMode = "normal" | "word" | "idiom";
 
 /** nqez 字段 ppd：上-右-下-左（mm） */
 export interface PaperMarginsMm {
@@ -56,9 +63,52 @@ export interface LayoutConfig {
   cborder?: string;
   /** nqez `tcwy`：页底剩余高度用空格练 (band 模式默认 true) */
   fillPageTail?: boolean;
-  /** `article`：文章流式满页格子（wenzlx / wzlz 等） */
-  pageLayout?: "default" | "article";
+  /** `article`：文章流式满页格子（wenzlx / wzlz 等）；`mathFill`：加减乘除填空（sjstklxt） */
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+  /** nqez `fonttype`，如 `HengShuiTi1.woff`（ensxsg / 英文模板） */
+  englishFontFile?: string;
+  /** nqez ensxsg `gzhjj`：词句块间距，单位为 0.1mm（88 = 8.8mm） */
+  blockGapMm?: number;
+  /** nqez 三连数加减（sxlstklxt）；默认 binary 为二元算式（sjstklxt） */
+  mathFillStyle?: "binary" | "chain";
+  /** nqez `jjccysf` */
+  mathOperator?: MathOperator;
+  /** nqez `tkwz` */
+  mathBlankPosition?: MathBlankPosition;
+  /** nqez `myhs` */
+  mathRowsPerPage?: number;
+  /** nqez `yhjt`（与 colsPerRow 二选一，优先生效） */
+  mathProblemsPerRow?: number;
+  mathMin?: number;
+  mathMax?: number;
+  /** nqez `jieguo`：加/乘结果须小于此值，0 不限制 */
+  mathResultMax?: number;
+  /** nqez `jieguo1`：加/乘结果须大于此值，0 不限制 */
+  mathResultMin?: number;
+  /** nqez `justifyContent` */
+  mathJustify?: "flex-start" | "center" | "flex-end" | "space-between";
+  /** nqez `ljj`，列间距 px（VIP 默认 50） */
+  mathColGapPx?: number;
+  /** nqez `fsize`，算式字号百分比 */
+  mathFontScale?: number;
+  /** nqez `gzyj`，填空框圆角 */
+  mathBoxRadiusPx?: number;
+  /** nqez `yeshu` */
+  mathPageCount?: number;
+  /** pyzdyszlx：下一字另起一行 vs 同行继续 */
+  pyCharBreak?: PyCharBreak;
+  /** pyzdyszlx：显示首行自定义四线格（内容来自练字 `#音1,音2` 行） */
+  showPyTopRow?: boolean;
+  /** pyzdyszlx 排版模式，默认普通 */
+  pyzdContentMode?: PyzdContentMode;
 }
+
+export type MathOperator = "+" | "-" | "+-" | "×" | "÷" | "×÷";
+/**
+ * 1 等号前·缺第一个数；2 等号前·缺第二个数；3 等号后·缺结果；
+ * 4/6 等号前·两项随机缺一项；5 全随机（含等号前后）
+ */
+export type MathBlankPosition = 1 | 2 | 3 | 4 | 5 | 6;
 
 import type { HanziStrokeData } from "./stroke.js";
 

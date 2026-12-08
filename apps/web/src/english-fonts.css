@@ -1,0 +1,41 @@
+/* nqez 英文字体 · public/fonts/english/ */
+@font-face {
+  font-family: "nqez-en-HengShuiTi1";
+  src: url("/fonts/english/HengShuiTi1.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-hwyHengShuiTi";
+  src: url("/fonts/english/hwyHengShuiTi.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-SegoeUIItalic";
+  src: url("/fonts/english/SegoeUIItalic.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-xuminH";
+  src: url("/fonts/english/xuminH.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-HengShuiTi";
+  src: url("/fonts/english/HengShuiTi.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-AlibabaSans";
+  src: url("/fonts/english/Alibaba%20Sans.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-nxbbt";
+  src: url("/fonts/english/nxbbt.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "nqez-en-mgt";
+  src: url("/fonts/english/mgt.woff") format("woff");
+  font-display: swap;
+}

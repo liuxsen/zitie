@@ -8,18 +8,31 @@ export interface TemplateItem {
   /** 模板卡片缩略图，本地 /template-thumbs/{slug}.png */
   previewImage?: string;
   wordsPlaceholder: string;
+  defaultWords?: string;
   defaultHeadContent?: string;
-  defaultLayout?: {
+  defaultLayout?: Record<string, unknown> & {
     colsPerRow?: number;
     traceRows?: number;
+    blankRows?: number;
     cellMm?: number;
     showStrokeOrder?: boolean;
     showPinyin?: boolean;
     grid?: string;
     strokeOrderMode?: "grid" | "band";
-    strokeBandStyle?: "gezi" | "nogezi" | "qianghua" | "bihuajializi" | "jdszt" | "ciyusz";
+    strokeBandStyle?:
+      | "gezi"
+      | "nogezi"
+      | "qianghua"
+      | "bihuajializi"
+      | "jdszt"
+      | "ciyusz"
+      | "pyzdyszlx";
+    pyCharBreak?: "newline" | "inline";
+    pyzdContentMode?: "normal" | "word" | "idiom";
     showStrokeCount?: boolean;
-    defaultWords?: string;
+    fillPageTail?: boolean;
+    pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+    englishFontFile?: string;
   };
 }
 
@@ -35,12 +48,38 @@ export type LayoutPayload = {
   showPinyin?: boolean;
   showStrokeOrder?: boolean;
   strokeOrderMode?: "grid" | "band";
-  strokeBandStyle?: "gezi" | "nogezi" | "qianghua";
+  strokeBandStyle?:
+    | "gezi"
+    | "nogezi"
+    | "qianghua"
+    | "bihuajializi"
+    | "jdszt"
+    | "ciyusz"
+    | "sxydszt"
+    | "pyzdyszlx";
+  pyCharBreak?: "newline" | "inline";
+  pyzdContentMode?: "normal" | "word" | "idiom";
   showStrokeCount?: boolean;
   gridColor?: string;
   strokeHighlightColor?: string;
   paperMarginsMm?: { top: number; right: number; bottom: number; left: number };
   fillPageTail?: boolean;
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg";
+  englishFontFile?: string;
+  mathOperator?: string;
+  mathBlankPosition?: number;
+  mathRowsPerPage?: number;
+  mathProblemsPerRow?: number;
+  mathMin?: number;
+  mathMax?: number;
+  mathResultMax?: number;
+  mathResultMin?: number;
+  mathJustify?: string;
+  mathColGapPx?: number;
+  mathFontScale?: number;
+  mathBoxRadiusPx?: number;
+  mathPageCount?: number;
+  mathFillStyle?: "binary" | "chain";
 };
 
 export async function fetchTemplates(): Promise<TemplateItem[]> {

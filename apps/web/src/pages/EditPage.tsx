@@ -1,8 +1,13 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { generateMathWordsString, NQEZ_DEFAULT_ENGLISH_FONT_FILE } from "@nqez/core";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createSheet, fetchTemplate, type LayoutPayload } from "../api";
+import { EditorEnsxsgSettingsPanel } from "../components/EditorEnsxsgSettingsPanel";
+import { EditorMathFillSettingsPanel } from "../components/EditorMathFillSettingsPanel";
+import { EditorSettingsPanel } from "../components/EditorSettingsPanel";
 import { SheetPreview } from "../components/SheetPreview";
 import { useDebouncedPreview } from "../hooks/useDebouncedPreview";
+import { PYZDYSZLX_DEMO_WORDS } from "../pyzdyszlxDemos";
 
 const GRID_OPTIONS = [
   { value: "tian", label: "田字格" },
@@ -35,8 +40,17 @@ export function EditPage() {
   const [traceRows, setTraceRows] = useState(1);
   const [strokeOrderMode, setStrokeOrderMode] = useState<"grid" | "band">("grid");
   const [strokeBandStyle, setStrokeBandStyle] = useState<
-    "gezi" | "nogezi" | "qianghua" | "bihuajializi" | "jdszt" | "ciyusz" | undefined
+    | "gezi"
+    | "nogezi"
+    | "qianghua"
+    | "bihuajializi"
+    | "jdszt"
+    | "ciyusz"
+    | "pyzdyszlx"
+    | undefined
   >();
+  const [pyCharBreak, setPyCharBreak] = useState<"newline" | "inline">("newline");
+  const [pyzdContentMode, setPyzdContentMode] = useState<"normal" | "word" | "idiom">("normal");
   const [showStrokeCount, setShowStrokeCount] = useState(false);
   const [blankRows, setBlankRows] = useState(8);
   const [cellMm, setCellMm] = useState(16);
@@ -49,14 +63,57 @@ export function EditPage() {
   const [showPinyin, setShowPinyin] = useState(false);
   const [showStrokeOrder, setShowStrokeOrder] = useState(true);
   const [fillPageTail, setFillPageTail] = useState(true);
+  const [pageLayout, setPageLayout] = useState<LayoutPayload["pageLayout"]>("default");
+  const [mathMin, setMathMin] = useState(1);
+  const [mathMax, setMathMax] = useState(20);
+  const [mathResultMin, setMathResultMin] = useState(0);
+  const [mathResultMax, setMathResultMax] = useState(0);
+  const [mathOperator, setMathOperator] = useState("+");
+  const [mathBlankPosition, setMathBlankPosition] = useState(3);
+  const [mathRowsPerPage, setMathRowsPerPage] = useState(10);
+  const [mathProblemsPerRow, setMathProblemsPerRow] = useState(3);
+  const [mathPageCount, setMathPageCount] = useState(1);
+  const [mathFontScale, setMathFontScale] = useState(100);
+  const [mathJustify, setMathJustify] = useState("space-between");
+  const [mathFillStyle, setMathFillStyle] = useState<"binary" | "chain">("binary");
+  const [englishFontFile, setEnglishFontFile] = useState<string>(NQEZ_DEFAULT_ENGLISH_FONT_FILE);
   const [submitting, setSubmitting] = useState(false);
+
+  const isMathFill =
+    slug === "sjstklxt" || slug === "sxlstklxt" || pageLayout === "mathFill";
+  const isEnsxsg = slug === "ensxsg" || pageLayout === "ensxsg";
+  const isChainMath = mathFillStyle === "chain" || slug === "sxlstklxt";
+
+  const handlePyzdContentModeChange = useCallback(
+    (mode: "normal" | "word" | "idiom") => {
+      if (mode === pyzdContentMode) return;
+      setPyzdContentMode(mode);
+      if (strokeBandStyle === "pyzdyszlx") {
+        setWords(PYZDYSZLX_DEMO_WORDS[mode]);
+      }
+    },
+    [pyzdContentMode, strokeBandStyle]
+  );
 
   useEffect(() => {
     fetchTemplate(slug)
       .then((t) => {
         setName(t.name);
         setPlaceholder(t.wordsPlaceholder);
-        if (t.defaultWords) setWords(t.defaultWords);
+        const dl = t.defaultLayout as Record<string, unknown> | undefined;
+        if (dl?.pageLayout) setPageLayout(dl.pageLayout as LayoutPayload["pageLayout"]);
+        const isMathTpl =
+          slug === "sjstklxt" ||
+          slug === "sxlstklxt" ||
+          dl?.pageLayout === "mathFill";
+        if (isMathTpl) {
+          setTitleStr(
+            slug === "sxlstklxt" ? "连数填空练习题" : "填空练习题"
+          );
+          setWords(typeof t.defaultWords === "string" ? t.defaultWords : "");
+        } else if (t.defaultWords) {
+          setWords(t.defaultWords);
+        }
         if (t.defaultHeadContent) setHeadCont(t.defaultHeadContent);
         if (t.defaultLayout?.colsPerRow) setCols(t.defaultLayout.colsPerRow);
         if (t.defaultLayout?.traceRows !== undefined) setTraceRows(t.defaultLayout.traceRows);
@@ -73,39 +130,160 @@ export function EditPage() {
         if (t.defaultLayout?.strokeBandStyle) {
           setStrokeBandStyle(t.defaultLayout.strokeBandStyle);
         }
+        const pyBreak = (dl as { pyCharBreak?: "newline" | "inline" })?.pyCharBreak;
+        if (pyBreak === "newline" || pyBreak === "inline") setPyCharBreak(pyBreak);
+        const pcm = (dl as { pyzdContentMode?: "normal" | "word" | "idiom" })?.pyzdContentMode;
+        if (pcm === "normal" || pcm === "word" || pcm === "idiom") setPyzdContentMode(pcm);
         if (t.defaultLayout?.showStrokeCount) setShowStrokeCount(true);
-        if (t.defaultLayout?.fillPageTail === false) setFillPageTail(false);
-        const dl = t.defaultLayout as Record<string, unknown> | undefined;
+        if (typeof t.defaultLayout?.fillPageTail === "boolean") {
+          setFillPageTail(t.defaultLayout.fillPageTail);
+        }
         if (typeof dl?.sampleColor === "string") setSampleColor(dl.sampleColor);
         if (typeof dl?.traceColor === "string") setTraceColor(dl.traceColor);
         if (typeof dl?.strokeHighlightColor === "string") setStrokeHighlight(dl.strokeHighlightColor);
         if (typeof dl?.gridColor === "string") setGridColor(dl.gridColor);
         if (dl?.cellMm === 0) setCellMm(0);
+        if (typeof dl?.mathMin === "number") setMathMin(dl.mathMin);
+        if (typeof dl?.mathMax === "number") setMathMax(dl.mathMax);
+        if (typeof dl?.mathResultMin === "number") setMathResultMin(dl.mathResultMin);
+        if (typeof dl?.mathResultMax === "number") setMathResultMax(dl.mathResultMax);
+        if (typeof dl?.mathOperator === "string") setMathOperator(dl.mathOperator);
+        if (typeof dl?.mathBlankPosition === "number") setMathBlankPosition(dl.mathBlankPosition);
+        if (typeof dl?.mathRowsPerPage === "number") setMathRowsPerPage(dl.mathRowsPerPage);
+        if (typeof dl?.mathProblemsPerRow === "number") setMathProblemsPerRow(dl.mathProblemsPerRow);
+        if (typeof dl?.mathPageCount === "number") setMathPageCount(dl.mathPageCount);
+        if (typeof dl?.mathFontScale === "number") setMathFontScale(dl.mathFontScale);
+        if (typeof dl?.mathJustify === "string") setMathJustify(dl.mathJustify);
+        if (typeof dl?.englishFontFile === "string") setEnglishFontFile(dl.englishFontFile as string);
+        if (dl?.mathFillStyle === "chain" || slug === "sxlstklxt") {
+          setMathFillStyle("chain");
+        } else if (dl?.mathFillStyle === "binary") {
+          setMathFillStyle("binary");
+        }
       })
       .catch(() => setName(slug))
       .finally(() => setLoading(false));
   }, [slug]);
 
+  useEffect(() => {
+    if (loading || !isMathFill || words.trim()) return;
+    setWords(
+      generateMathWordsString({
+        templateId: slug,
+        mathFillStyle: isChainMath ? "chain" : "binary",
+        paper: paper as "A4-portrait",
+        grid: "none",
+        colsPerRow: mathProblemsPerRow,
+        traceRows: 0,
+        blankRows: mathRowsPerPage,
+        cellMm: 0,
+        sampleColor,
+        traceColor,
+        gridColor,
+        strokeHighlightColor: strokeHighlight,
+        paperMarginsMm: { top: 15, right: 15, bottom: 17, left: 15 },
+        fontFamily: "KaiTi, serif",
+        fontSizePt: 28,
+        showPinyin: false,
+        showStrokeOrder: false,
+        strokeOrderMode: "grid",
+        cborder: "0-0",
+        fillPageTail: false,
+        pageLayout: "mathFill",
+        mathMin,
+        mathMax,
+        mathResultMin,
+        mathResultMax,
+        mathOperator: mathOperator as "+",
+        mathBlankPosition: mathBlankPosition as 3,
+        mathRowsPerPage,
+        mathProblemsPerRow,
+        mathPageCount,
+        mathFontScale,
+        mathJustify: mathJustify as "space-between",
+        mathColGapPx: 50,
+        mathBoxRadiusPx: 4,
+      })
+    );
+  }, [loading, isMathFill]);
+
   const layout: LayoutPayload = useMemo(
-    () => ({
-      paper,
-      grid,
-      colsPerRow: cols,
-      traceRows,
-      blankRows,
-      cellMm,
-      sampleColor,
-      traceColor,
-      gridColor,
-      strokeHighlightColor: strokeHighlight,
-      showPinyin,
-      showStrokeOrder,
-      strokeOrderMode,
-      strokeBandStyle,
-      showStrokeCount,
-      fillPageTail,
-    }),
+    () =>
+      isMathFill
+        ? {
+            paper,
+            grid: "none",
+            pageLayout: "mathFill",
+            colsPerRow: mathProblemsPerRow,
+            blankRows: mathRowsPerPage,
+            traceRows: 0,
+            cellMm: 0,
+            traceColor,
+            gridColor,
+            showStrokeOrder: false,
+            showPinyin: false,
+            strokeOrderMode: "grid",
+            fillPageTail: false,
+            mathMin,
+            mathMax,
+            mathResultMin,
+            mathResultMax,
+            mathOperator,
+            mathBlankPosition,
+            mathRowsPerPage,
+            mathProblemsPerRow,
+            mathPageCount,
+            mathFontScale,
+            mathJustify,
+            mathColGapPx: 50,
+            mathBoxRadiusPx: 4,
+            mathFillStyle: isChainMath ? "chain" : "binary",
+          }
+        : isEnsxsg
+          ? {
+              paper,
+              grid: "hline",
+              pageLayout: "ensxsg",
+              colsPerRow: 1,
+              traceRows,
+              blankRows,
+              cellMm,
+              sampleColor,
+              traceColor,
+              gridColor,
+              strokeHighlightColor: strokeHighlight,
+              showPinyin: false,
+              showStrokeOrder: false,
+              strokeOrderMode: "grid",
+              fillPageTail,
+              englishFontFile,
+              mathFontScale,
+            }
+          : {
+              paper,
+              grid,
+              pageLayout,
+              colsPerRow: cols,
+              traceRows,
+              blankRows,
+              cellMm,
+              sampleColor,
+              traceColor,
+              gridColor,
+              strokeHighlightColor: strokeHighlight,
+              showPinyin,
+              showStrokeOrder,
+              strokeOrderMode,
+              strokeBandStyle,
+              showStrokeCount,
+              fillPageTail,
+              pyCharBreak:
+                strokeBandStyle === "pyzdyszlx" ? pyCharBreak : undefined,
+              pyzdContentMode:
+                strokeBandStyle === "pyzdyszlx" ? pyzdContentMode : undefined,
+            },
     [
+      isMathFill,
       paper,
       grid,
       cols,
@@ -121,6 +299,25 @@ export function EditPage() {
       strokeOrderMode,
       strokeBandStyle,
       showStrokeCount,
+      fillPageTail,
+      pyCharBreak,
+      pyzdContentMode,
+      mathMin,
+      mathMax,
+      mathResultMin,
+      mathResultMax,
+      mathOperator,
+      mathBlankPosition,
+      mathRowsPerPage,
+      mathProblemsPerRow,
+      mathPageCount,
+      mathFontScale,
+      mathJustify,
+      isChainMath,
+      pageLayout,
+      isEnsxsg,
+      englishFontFile,
+      mathFontScale,
       fillPageTail,
     ]
   );
@@ -182,206 +379,232 @@ export function EditPage() {
             </select>
           </label>
           <span className="tool-static">{paperLabel} mm</span>
-          <label className="tool-chip">
-            格子
-            <select value={grid} onChange={(e) => setGrid(e.target.value)}>
-              {GRID_OPTIONS.map((g) => (
-                <option key={g.value} value={g.value}>
-                  {g.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="tool-chip">
-            大小
-            <input
-              type="number"
-              min={10}
-              max={30}
-              value={cellMm}
-              onChange={(e) => setCellMm(Number(e.target.value))}
-            />
-            mm
-          </label>
-          <label className="tool-chip">
-            每行
-            <input
-              type="number"
-              min={1}
-              max={20}
-              value={cols}
-              onChange={(e) => setCols(Number(e.target.value))}
-            />
-          </label>
+          {!isMathFill ? (
+            isEnsxsg ? (
+              <span className="tool-static text-muted-foreground">英文四线格</span>
+            ) : (
+              <>
+                <label className="tool-chip">
+                  格子
+                  <select value={grid} onChange={(e) => setGrid(e.target.value)}>
+                    {GRID_OPTIONS.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="tool-chip">
+                  大小
+                  <input
+                    type="number"
+                    min={10}
+                    max={30}
+                    value={cellMm}
+                    onChange={(e) => setCellMm(Number(e.target.value))}
+                  />
+                  mm
+                </label>
+                <label className="tool-chip">
+                  每行
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={cols}
+                    onChange={(e) => setCols(Number(e.target.value))}
+                  />
+                </label>
+              </>
+            )
+          ) : (
+            <span className="tool-static text-muted-foreground">算术填空版式</span>
+          )}
         </div>
       </div>
 
-      <form className="editor-workspace" onSubmit={onSubmit}>
+      <form id="editor-sheet-form" className="editor-workspace" onSubmit={onSubmit}>
         <div className="editor-preview-col no-print">
-          <SheetPreview pages={pages} loading={previewLoading} />
+          <SheetPreview
+            pages={pages}
+            loading={previewLoading}
+            toolbarStart={
+              <>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? "生成中…" : "生成字帖"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={onPrint}
+                  disabled={!pages.length}
+                >
+                  打印｜PDF
+                </button>
+              </>
+            }
+          />
           {previewError ? <p className="editor-hint editor-hint-error">{previewError}</p> : null}
           {meta?.strokeMissing?.length ? (
             <p className="editor-hint">缺笔顺数据：{meta.strokeMissing.join("、")}</p>
           ) : null}
         </div>
 
-        <aside className="editor-form-col no-print">
-          <label className="field-block">
-            <span className="field-label">字帖内容</span>
-            <textarea
-              className="field-words"
-              value={words}
-              onChange={(e) => setWords(e.target.value)}
-              placeholder={placeholder}
-            />
-          </label>
-
-          <label className="field-block">
-            <span className="field-label">页头标题</span>
-            <textarea
-              value={titleStr}
-              onChange={(e) => setTitleStr(e.target.value)}
-              placeholder="例：第一页标题@@第二页标题"
-              rows={2}
-            />
-          </label>
-
-          <label className="field-block">
-            <span className="field-label">页头内容</span>
-            <textarea
-              value={headCont}
-              onChange={(e) => setHeadCont(e.target.value)}
-              placeholder="[姓名：][年月日]"
-              rows={2}
-            />
-          </label>
-
-          <label className="field-block">
-            <span className="field-label">页脚内容</span>
-            <textarea
-              value={footCont}
-              onChange={(e) => setFootCont(e.target.value)}
-              placeholder="[#页码#]（引擎待接入）"
-              rows={2}
-            />
-          </label>
-
-          <div className="field-grid2">
-            <label>
-              <span className="field-label">每行格数</span>
-              <input type="number" min={1} max={20} value={cols} onChange={(e) => setCols(Number(e.target.value))} />
-            </label>
-            {strokeBandStyle !== "qianghua" ? (
-              <label>
-                <span className="field-label">描字行数</span>
-                <input
-                  type="number"
-                  min={strokeBandStyle === "nogezi" ? 0 : 1}
-                  max={6}
-                  value={traceRows}
-                  onChange={(e) => setTraceRows(Number(e.target.value))}
-                />
-                {strokeOrderMode === "band" && strokeBandStyle !== "nogezi" ? (
-                  <span className="field-hint">笔顺行下方描红格行数</span>
-                ) : null}
-              </label>
-            ) : null}
-            {strokeBandStyle !== "qianghua" ? (
-              <label>
-                <span className="field-label">空行数量</span>
-                <input
-                  type="number"
-                  min={strokeBandStyle === "nogezi" ? 0 : 1}
-                  max={20}
-                  value={blankRows}
-                  onChange={(e) => setBlankRows(Number(e.target.value))}
-                />
-                {strokeOrderMode === "band" ? (
-                  <span className="field-hint">每字下方仅空格、不描字</span>
-                ) : null}
-              </label>
-            ) : null}
-            <label>
-              <span className="field-label">格子 mm</span>
-              <input
-                type="number"
-                min={10}
-                max={30}
-                value={cellMm}
-                onChange={(e) => setCellMm(Number(e.target.value))}
-              />
-            </label>
-          </div>
-
-          <div className="field-grid2">
-            <label>
-              <span className="field-label">样字颜色</span>
-              <input type="color" value={sampleColor} onChange={(e) => setSampleColor(e.target.value)} />
-            </label>
-            <label>
-              <span className="field-label">描字颜色</span>
-              <input type="color" value={traceColor} onChange={(e) => setTraceColor(e.target.value)} />
-            </label>
-            <label>
-              <span className="field-label">笔顺高亮</span>
-              <input type="color" value={strokeHighlight} onChange={(e) => setStrokeHighlight(e.target.value)} />
-            </label>
-            <label>
-              <span className="field-label">格子线色</span>
-              <input type="color" value={gridColor} onChange={(e) => setGridColor(e.target.value)} />
-            </label>
-          </div>
-
-          <div className="field-switches">
-            <label className="switch-line">
-              <span>显示拼音</span>
-              <input type="checkbox" checked={showPinyin} onChange={(e) => setShowPinyin(e.target.checked)} />
-            </label>
-            <label className="switch-line">
-              <span>笔顺矢量</span>
-              <input type="checkbox" checked={showStrokeOrder} onChange={(e) => setShowStrokeOrder(e.target.checked)} />
-            </label>
-            {strokeBandStyle !== "nogezi" && strokeBandStyle !== "qianghua" ? (
-              <label className="switch-line">
-                <span>格子笔顺</span>
-                <input
-                  type="checkbox"
-                  checked={strokeOrderMode === "band"}
-                  onChange={(e) => setStrokeOrderMode(e.target.checked ? "band" : "grid")}
-                />
-              </label>
-            ) : strokeBandStyle === "nogezi" ? (
-              <p className="field-hint editor-hint-block">无格笔顺 + 拼音条（zdyszlx 版式）</p>
-            ) : strokeBandStyle === "qianghua" ? (
-              <p className="field-hint editor-hint-block">生字强化：笔顺步进 + 描红 + 练空格（dyzszt 版式）</p>
-            ) : null}
-            {strokeBandStyle === "nogezi" || strokeBandStyle === "qianghua" ? (
-              <label className="switch-line">
-                <span>显示笔画数</span>
-                <input
-                  type="checkbox"
-                  checked={showStrokeCount}
-                  onChange={(e) => setShowStrokeCount(e.target.checked)}
-                />
-              </label>
-            ) : null}
-            {strokeOrderMode === "band" ? (
-              <label className="switch-line">
-                <span>填充页底空格（省纸）</span>
-                <input
-                  type="checkbox"
-                  checked={fillPageTail}
-                  onChange={(e) => setFillPageTail(e.target.checked)}
-                />
-              </label>
-            ) : null}
-          </div>
-          {strokeOrderMode === "band" && meta && meta.pageCount && meta.pageCount > 1 ? (
-            <p className="editor-hint editor-hint-block">
-              当前约 {meta.pageCount} 页：描字行×空行过大时一字占半页。可把描字行调小，或依赖「填充页底」铺满每页练习格。
-            </p>
-          ) : null}
-        </aside>
+        {isMathFill ? (
+          <EditorMathFillSettingsPanel
+            placeholder={placeholder}
+            words={words}
+            onWordsChange={setWords}
+            titleStr={titleStr}
+            onTitleStrChange={setTitleStr}
+            headCont={headCont}
+            onHeadContChange={setHeadCont}
+            layout={layout}
+            mathMin={mathMin}
+            onMathMinChange={setMathMin}
+            mathMax={mathMax}
+            onMathMaxChange={setMathMax}
+            mathResultMin={mathResultMin}
+            onMathResultMinChange={setMathResultMin}
+            mathResultMax={mathResultMax}
+            onMathResultMaxChange={setMathResultMax}
+            mathOperator={mathOperator}
+            onMathOperatorChange={setMathOperator}
+            mathBlankPosition={mathBlankPosition}
+            onMathBlankPositionChange={setMathBlankPosition}
+            mathRowsPerPage={mathRowsPerPage}
+            onMathRowsPerPageChange={setMathRowsPerPage}
+            mathProblemsPerRow={mathProblemsPerRow}
+            onMathProblemsPerRowChange={setMathProblemsPerRow}
+            mathPageCount={mathPageCount}
+            onMathPageCountChange={setMathPageCount}
+            mathFontScale={mathFontScale}
+            onMathFontScaleChange={setMathFontScale}
+            mathJustify={mathJustify}
+            onMathJustifyChange={setMathJustify}
+            traceColor={traceColor}
+            onTraceColorChange={setTraceColor}
+            gridColor={gridColor}
+            onGridColorChange={setGridColor}
+            chainMode={isChainMath}
+          />
+        ) : isEnsxsg ? (
+          <EditorEnsxsgSettingsPanel
+            placeholder={placeholder}
+            words={words}
+            onWordsChange={setWords}
+            titleStr={titleStr}
+            onTitleStrChange={setTitleStr}
+            headCont={headCont}
+            onHeadContChange={setHeadCont}
+            englishFontFile={englishFontFile}
+            onEnglishFontFileChange={setEnglishFontFile}
+            traceRows={traceRows}
+            onTraceRowsChange={setTraceRows}
+            blankRows={blankRows}
+            onBlankRowsChange={setBlankRows}
+            cellMm={cellMm}
+            onCellMmChange={setCellMm}
+            mathFontScale={mathFontScale}
+            onMathFontScaleChange={setMathFontScale}
+            sampleColor={sampleColor}
+            onSampleColorChange={setSampleColor}
+            traceColor={traceColor}
+            onTraceColorChange={setTraceColor}
+            strokeHighlight={strokeHighlight}
+            onStrokeHighlightChange={setStrokeHighlight}
+            gridColor={gridColor}
+            onGridColorChange={setGridColor}
+            fillPageTail={fillPageTail}
+            onFillPageTailChange={setFillPageTail}
+          />
+        ) : (
+          <EditorSettingsPanel
+            placeholder={placeholder}
+            words={words}
+            onWordsChange={setWords}
+            titleStr={titleStr}
+            onTitleStrChange={setTitleStr}
+            headCont={headCont}
+            onHeadContChange={setHeadCont}
+            footCont={footCont}
+            onFootContChange={setFootCont}
+            cols={cols}
+            onColsChange={setCols}
+            traceRows={traceRows}
+            onTraceRowsChange={setTraceRows}
+            showTraceRows={strokeBandStyle !== "qianghua"}
+            traceRowsHint={
+              strokeBandStyle === "pyzdyszlx"
+                ? pyzdContentMode === "normal"
+                  ? "关闭笔画临摹时的额外描字行"
+                  : "词语/成语下额外整行浅描临摹"
+                : strokeOrderMode === "band" && strokeBandStyle !== "nogezi"
+                  ? "笔顺行下方描红格行数"
+                  : undefined
+            }
+            blankRows={blankRows}
+            onBlankRowsChange={setBlankRows}
+            showBlankRows={strokeBandStyle !== "qianghua"}
+            blankRowsHint={
+              strokeBandStyle === "pyzdyszlx"
+                ? "每字块后的空行（原站 kh）"
+                : strokeOrderMode === "band"
+                  ? "每字下方仅空格、不描字"
+                  : undefined
+            }
+            blankRowsMin={strokeBandStyle === "nogezi" || strokeBandStyle === "pyzdyszlx" ? 0 : 1}
+            traceRowsMin={strokeBandStyle === "nogezi" || strokeBandStyle === "pyzdyszlx" ? 0 : 1}
+            cellMm={cellMm}
+            onCellMmChange={setCellMm}
+            cellMmMin={10}
+            cellMmMax={30}
+            sampleColor={sampleColor}
+            onSampleColorChange={setSampleColor}
+            traceColor={traceColor}
+            onTraceColorChange={setTraceColor}
+            strokeHighlight={strokeHighlight}
+            onStrokeHighlightChange={setStrokeHighlight}
+            gridColor={gridColor}
+            onGridColorChange={setGridColor}
+            showPinyin={showPinyin}
+            onShowPinyinChange={setShowPinyin}
+            showStrokeOrder={showStrokeOrder}
+            onShowStrokeOrderChange={setShowStrokeOrder}
+            showStrokeOrderMode={
+              strokeBandStyle !== "nogezi" &&
+              strokeBandStyle !== "qianghua" &&
+              strokeBandStyle !== "pyzdyszlx"
+            }
+            hideStrokeOrderSwitch={
+              strokeBandStyle === "pyzdyszlx" && pyzdContentMode !== "normal"
+            }
+            strokeOrderLabel={
+              strokeBandStyle === "pyzdyszlx" ? "笔画临摹" : "笔顺矢量"
+            }
+            pyzdContentMode={pyzdContentMode}
+            onPyzdContentModeChange={handlePyzdContentModeChange}
+            showPyCharBreak={
+              strokeBandStyle === "pyzdyszlx" && pyzdContentMode === "normal"
+            }
+            pyCharBreak={pyCharBreak}
+            onPyCharBreakChange={setPyCharBreak}
+            strokeOrderMode={strokeOrderMode}
+            onStrokeOrderModeChange={(on) => setStrokeOrderMode(on ? "band" : "grid")}
+            strokeBandStyle={strokeBandStyle}
+            showStrokeCountOption={strokeBandStyle === "nogezi" || strokeBandStyle === "qianghua"}
+            showStrokeCount={showStrokeCount}
+            onShowStrokeCountChange={setShowStrokeCount}
+            showFillPageTail={strokeOrderMode === "band"}
+            fillPageTail={fillPageTail}
+            onFillPageTailChange={setFillPageTail}
+            pageBandHint={
+              strokeOrderMode === "band" && meta && meta.pageCount && meta.pageCount > 1
+                ? `当前约 ${meta.pageCount} 页：描字行×空行过大时一字占半页。可把描字行调小，或依赖「填充页底」铺满每页练习格。`
+                : undefined
+            }
+          />
+        )}
 
         <div className="editor-print-only print-preview">
           {pages.map((svg, i) => (
@@ -389,17 +612,6 @@ export function EditPage() {
           ))}
         </div>
 
-        <div className="editor-bottombar no-print">
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? "生成中…" : "生成字帖"}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={onPrint} disabled={!pages.length}>
-            打印｜PDF
-          </button>
-          <span className="editor-bottombar-meta">
-            {meta ? `共 ${meta.pageCount ?? pages.length} 页` : "实时预览"}
-          </span>
-        </div>
       </form>
     </div>
   );
