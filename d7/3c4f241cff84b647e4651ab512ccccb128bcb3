@@ -1,0 +1,127 @@
+packages/core/src/csfjsfLayout.ts
+  s_246808b52d5d83::t_ac4c995ff003b6 273
+  s_246808b52d5d83::t_8f52bc70e87e0c 134-137
+  s_246808b52d5d83::t_49e8ab55edceca 228-230,235,250
+  s_1329f90be0eaed::t_e1f1da8135ed03 445,448
+  s_246808b52d5d83::t_4146aa8fe071e2 35,41-44
+  s_246808b52d5d83::t_20840418f06e4e 1-31,45-100,102-133,138-146,148-164,168-170,173-174,183,187,191-192,198-199,203,207,209-227,231-233,236-237,249,259-272,274-298,317,319-320,322-326,328-364,366-388,390-399,401-402,404-415,422-425,428-444,446-447,449
+  s_246808b52d5d83::t_d338b81667970d 165-167,172,193
+  s_246808b52d5d83::t_4658c8ee5ed0dc 39-40
+  s_246808b52d5d83::t_f1ba82cbe789f0 299-316,318,321,327
+  s_246808b52d5d83::t_52db9e0e209cfc 234,241
+  s_246808b52d5d83::t_3b64e707b47b82 147,175-177,179-182,184-186,188-190,194-197,200-202,204-206,208
+  s_1329f90be0eaed::t_ac3edd3a09878b 101
+  s_246808b52d5d83::t_fec9ec596a3ff0 32-34,36-38
+  s_246808b52d5d83::t_022db62229ba0e 365
+  s_246808b52d5d83::t_0412b904331249 389,400,403
+  s_246808b52d5d83::t_2465eacf5ce04e 238-240,242-248,251-258
+  s_246808b52d5d83::t_c207d1a5029c18 171,178
+  s_246808b52d5d83::t_e234fac6f2d3e6 416-421,426-427
+packages/core/src/types.ts
+  s_246808b52d5d83::t_31de13e5177738 66-67
+  s_246808b52d5d83::t_96576a54fb3a0d 98-103
+packages/core/src/csfjsfPresets.ts
+  s_1329f90be0eaed::t_719ac98b4e6ea1 1-16,19-34
+  s_1329f90be0eaed::t_1c4ed7c77122ba 17-18
+docs/NQEZ_PARITY_bihuajializi.md
+  s_5f71e2fb511774::t_be7a0fb90c77ca 50-58
+packages/core/src/index.ts
+  s_246808b52d5d83::t_1236fdb1cc08a7 18
+  s_1329f90be0eaed::t_8bcd0b2f9b7b3d 19
+apps/web/src/pages/EditPage.tsx
+  s_1329f90be0eaed::t_cdd3b8a2a3560d 292
+  s_246808b52d5d83::t_3c7dc56810c5ce 1-5
+  s_1329f90be0eaed::t_60059fbc849ea2 82
+  s_1329f90be0eaed::t_2a506fb3966984 172
+  s_1329f90be0eaed::t_c882c4f16977e4 212
+  s_246808b52d5d83::t_4dbbb9dc5cc49e 546,549-550
+  s_1329f90be0eaed::t_0b3f940e24f6a6 547-548
+  s_246808b52d5d83::t_786a337bf631fc 87,89-92
+  s_246808b52d5d83::t_605eb926fd5472 186-211,213-218
+  s_246808b52d5d83::t_37e70cb4d17e84 117-119,122-126
+  s_246808b52d5d83::t_050630b8890daf 265,270,277,293-294
+  s_246808b52d5d83::t_94b3c146633737 257
+  s_246808b52d5d83::t_e1890c347d2b05 371
+  s_1329f90be0eaed::t_daadc0c6e81177 372
+README.md
+  s_5f71e2fb511774::t_eba958443873f0 25
+docs/NQEZ_PARITY_csfjsf.md
+  s_246808b52d5d83::t_5db9abc1e728cc 32-33
+  s_246808b52d5d83::t_9038f25d2d8668 1-31,34-37
+packages/templates/src/registry.ts
+  s_246808b52d5d83::t_9badc2ee6f4ecc 434-470
+  s_246808b52d5d83::t_83517552c4888f 433
+docs/TEMPLATE_STATUS.md
+  s_246808b52d5d83::t_6c3825620c8776 4
+  s_246808b52d5d83::t_a8eb4e1c295af7 23
+  s_5f71e2fb511774::t_8656a18011d3e6 21-22
+packages/core/src/generate.ts
+  s_246808b52d5d83::t_deec2dc23e9ff7 244
+  s_246808b52d5d83::t_f30c8bd35e32b8 209
+  s_246808b52d5d83::t_57559bad22a1c1 37-42
+  s_246808b52d5d83::t_2e9df2b06bebf2 240-243,245-274
+apps/web/src/api.ts
+  s_246808b52d5d83::t_c8a1a906cc5bee 34
+  s_246808b52d5d83::t_bea16ad5fa0d59 67,70-72
+apps/api/src/generateSheet.ts
+  s_246808b52d5d83::t_74310dc436238e 64-66
+apps/web/src/components/EditorMathFillSettingsPanel.tsx
+  s_246808b52d5d83::t_4ed7e9c8dd79e8 391,406-410
+  s_246808b52d5d83::t_8f57da32509047 3
+  s_1329f90be0eaed::t_41fbd887443bf3 397
+  s_246808b52d5d83::t_fb651d4eff4254 517-531
+  s_246808b52d5d83::t_69a12ca4ed5427 92-93,96-97
+  s_1329f90be0eaed::t_3d6fcf0f6ea3c8 289-307
+  s_246808b52d5d83::t_d343cb7c678c8f 174,177-178,182
+  s_246808b52d5d83::t_734f6eabec3281 470-503
+  s_1329f90be0eaed::t_e0c2bbf202d006 175-176
+  s_1329f90be0eaed::t_c230e0f3ac41b9 223-243,246,252-257
+  s_1329f90be0eaed::t_0fe174b28f7d3c 341
+  s_246808b52d5d83::t_69c2d9de401a24 545-563,567-580,583
+  s_1329f90be0eaed::t_3a60a2dd2907ca 94-95
+  s_246808b52d5d83::t_4b037f91221752 282,284-286
+  s_1329f90be0eaed::t_c01b2f4d13c007 283
+  s_1329f90be0eaed::t_1f02949d1fe81b 2,6
+  s_246808b52d5d83::t_3a2eebeeb064af 245,247-248
+  s_246808b52d5d83::t_95c24d1d7126e0 595
+  s_1329f90be0eaed::t_c1a90719f67fde 392-396,398-405
+  s_246808b52d5d83::t_a296fe5a40ca90 343
+  s_1329f90be0eaed::t_cbbd0bb241d9c6 258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d73c4f241cff84b647e4651ab512ccccb128bcb3",
+  "prompts": {},
+  "humans": {
+    "h_7c866c4b4aec9b": {
+      "author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    }
+  },
+  "sessions": {
+    "s_1329f90be0eaed": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "1ad1abb8-5eac-4c58-8411-06cb3ff292a5",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_246808b52d5d83": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c55965-5a42-4dfa-a8ce-42a26e9c3eb8",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_5f71e2fb511774": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "34aa93f5-f39a-429e-b0b4-7a8e9fb5f4fb",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    }
+  }
+}
