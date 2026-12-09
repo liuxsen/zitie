@@ -1,0 +1,256 @@
+apps/web/src/hooks/useDebouncedPreview.ts
+  s_566d41d7386bff::t_fe4ffae2496ff7 1,17-19,27-34,50
+packages/core/src/jiujiukoujueLayout.ts
+  s_8dfbaebcbe4d99::t_c49719ba38244c 351-352,361
+  s_8dfbaebcbe4d99::t_3680dbf06060ee 389
+  s_6d4159ccafab1a::t_83340c13cc41e6 1-16,30,166-201,205,207-208,226,242-243,288-289,294,312,324-325,327,339-341,363-365,397-401,404,406-407,409-410,412-413,419-425,433-436,438-439,441,443-444,452-454,456,458,460,462-464,467-472,476-478,480,482-484,487-497,505-513,534
+  s_8dfbaebcbe4d99::t_79187cbb08d1cc 322
+  s_6d4159ccafab1a::t_50ab14ab5fd4b6 272
+  s_f11f5c9abdd108::t_5adaf06b3b5499 17-29
+  s_8dfbaebcbe4d99::t_a39ef17b674ff3 369-370
+  s_6d4159ccafab1a::t_d6ba21e3e4f73e 481
+  s_8dfbaebcbe4d99::t_6728f66b2ef32f 209-219,230-234
+  s_6d4159ccafab1a::t_cab4e59de1e88a 514-533
+  s_8dfbaebcbe4d99::t_a9ef31caa822af 367-368,371
+  s_8dfbaebcbe4d99::t_491bf90927c326 72
+  s_8dfbaebcbe4d99::t_b4058e12c86fdc 337
+  s_6d4159ccafab1a::t_a04bdb501b1724 301,309,315,323,330,338,354,362,388
+  s_8dfbaebcbe4d99::t_c5417c1f357f31 34-40,43-71,73-131,139,141
+  s_8dfbaebcbe4d99::t_6361689967e70c 142-146
+  s_6d4159ccafab1a::t_cf123007ac3995 293,295
+  s_6d4159ccafab1a::t_c929b5af2f782e 411
+  s_8dfbaebcbe4d99::t_f8473e8b2cca21 426-430
+  s_6d4159ccafab1a::t_49de1ee6eb3be8 202-204,206,224,227,236-237
+  s_f11f5c9abdd108::t_07cc72d2a084a3 457
+  s_6d4159ccafab1a::t_9dfa4f07e8a22b 414-418,437,440,442,448-449,455,459,461,465-466,473-475,479,486
+  s_6d4159ccafab1a::t_aa95c3a3d5eca3 255
+  s_8dfbaebcbe4d99::t_462652a3d32495 147,150
+  s_566d41d7386bff::t_71f42d1f809009 502
+  s_f11f5c9abdd108::t_b9839fd5a22fe6 290
+  s_6d4159ccafab1a::t_8b2fa565a63e4a 41-42,132-135,137-138,140,148,164-165
+  s_8dfbaebcbe4d99::t_c629e508e0c572 157-163
+  s_f11f5c9abdd108::t_ef3a1a444eb3c0 349
+  s_438ff15abe01c7::t_be9447a64cbbfa 149,153-155
+  s_8dfbaebcbe4d99::t_a2c6f82d878917 136
+  s_8dfbaebcbe4d99::t_53ce57df4385d2 156
+  s_6d4159ccafab1a::t_386d1ab7bf405a 31-33,220-223,225,228-229,235,238-241,246-254,256-260,263-268,273-275,280,286-287,291-292,296-300,302-303,305,307-308,310-311,314,316-317,321,326,329,331-332,336,342,344-346,353,355-356,360,366,387,392,396,408,431-432,445-447,450,485,498-501,503-504
+  s_6d4159ccafab1a::t_b5e29b2ea688a4 245,261-262,269-271,276-278,281-285
+  s_566d41d7386bff::t_996c259417fc19 244
+  s_8dfbaebcbe4d99::t_8ce6f50393817c 391
+  s_8dfbaebcbe4d99::t_b196ddd9e82756 348
+  s_8dfbaebcbe4d99::t_e203b0876253f3 151-152
+  s_6d4159ccafab1a::t_169ec7fa2db302 279
+  s_8dfbaebcbe4d99::t_cf45cea9d0fd32 304,306
+  s_f11f5c9abdd108::t_1d0effe8d408d2 379-386
+  s_566d41d7386bff::t_6f38071a6e387a 390,393-395
+  s_6d4159ccafab1a::t_53205a0d7f0b78 402-403,405
+  s_f11f5c9abdd108::t_5abe67e4757559 451
+  s_8dfbaebcbe4d99::t_1b564180ac0aaa 343
+  s_566d41d7386bff::t_e974d4a56fcac6 372-378
+  s_6d4159ccafab1a::t_3ea53db5f6f06e 313,318-320,328,333-335,347,350,357-359
+apps/web/src/api.ts
+  s_f11f5c9abdd108::t_388637aabf33e2 37
+  s_f11f5c9abdd108::t_1f945e6fd80a55 76
+  s_b58495dbd3d990::t_8ce2ccc38c657f 95-96
+  s_f11f5c9abdd108::t_7408801f450bf7 75
+  s_f11f5c9abdd108::t_c579bc28497ba2 38
+  s_6d4159ccafab1a::t_6f8d82122e9c22 34-36
+  s_566d41d7386bff::t_f6c56050de337c 69
+  s_6d4159ccafab1a::t_bedfe6db543b61 72-74
+packages/core/src/ssjslxtLayout.ts
+  s_b58495dbd3d990::t_afd2fbfb1ea14c 518
+  s_b58495dbd3d990::t_c435a60f7797fc 294
+  s_b58495dbd3d990::t_c618c9a4ca7df5 189
+  s_b58495dbd3d990::t_c5b2edd269c156 357-358,363,368,376-380,391-394,396,403-432
+  s_b58495dbd3d990::t_7b3f3f0d72b0c7 194
+  s_b58495dbd3d990::t_38f8b62d2139bd 289-290
+  s_b58495dbd3d990::t_3f497c69daaae6 254
+  s_b58495dbd3d990::t_e538673379b35e 1-188,190-193,195-253,255-288,291-293,295-356,359-362,364-367,369-375,381-390,395,397-402,433-468,473-474,484-485,487-490,492-497,499,501-517,519-528
+  s_b58495dbd3d990::t_2a1ac7ae5130b8 469-472,475-483,491,498
+  s_b58495dbd3d990::t_70368e9c7e0241 486
+  s_b58495dbd3d990::t_3892a9bff8833c 500
+packages/core/src/types.ts
+  s_6d4159ccafab1a::t_d18b31c75726ab 124,127
+  s_b58495dbd3d990::t_78405782509a8d 112-115
+  s_6d4159ccafab1a::t_59eefc25d53470 66-71
+  s_f11f5c9abdd108::t_8c3ecda1bc6f7f 125-126
+  s_f11f5c9abdd108::t_0283bf993422d8 72-73
+  s_f11f5c9abdd108::t_33c5fe1ee68817 74-75
+apps/web/src/components/EditorJiujiuSettingsPanel.tsx
+  s_566d41d7386bff::t_387dce064f8394 238-242
+  s_566d41d7386bff::t_41d3208885dbc9 269
+  s_6d4159ccafab1a::t_4e124b4a14f806 272,308
+  s_f11f5c9abdd108::t_0399e830ccb06b 1
+  s_f11f5c9abdd108::t_bff3628a83b600 21-22
+  s_566d41d7386bff::t_92249a675ef9e7 152,154-161
+  s_f11f5c9abdd108::t_47b4a946b07b46 36-40
+  s_6d4159ccafab1a::t_de33be93d0756c 3-18,23-35,41-43,46,57,124-134,139-151,162-163,199,207-208,210,212,217,220-221,224,226,231-232,234,243,262-263,334-337
+  s_f11f5c9abdd108::t_8584873ebc4e31 19-20
+  s_8dfbaebcbe4d99::t_58f2527c786728 2,44-45,47-56,58-123,153,164-166,168-198,200-206,209,211,213-216,218-219,222-223,225,227-230,233,235-237,244-261,264,266-268,270-271,309-310,312-314,316-318,327-331,333
+  s_f11f5c9abdd108::t_ef8a9f687f23d7 265,273-300
+  s_f11f5c9abdd108::t_bcf91988558836 135-136
+  s_438ff15abe01c7::t_146e832286f6cf 167
+  s_f11f5c9abdd108::t_c1864ae3bc1880 301-307
+  s_f11f5c9abdd108::t_3876b197fa3678 137-138
+  s_566d41d7386bff::t_641c4f5d98b901 311,315,319-326,332
+packages/core/src/index.ts
+  s_b58495dbd3d990::t_97a729e3440ca2 20
+  s_6d4159ccafab1a::t_b6592b1ee66851 21-22
+docs/NQEZ_PARITY_ssjslxt.md
+  s_b58495dbd3d990::t_f001d5d2cede49 1-29,33-35
+  s_b58495dbd3d990::t_8b070e6bcbca83 30-32,36
+apps/api/src/generateSheet.ts
+  s_566d41d7386bff::t_b5c231b7d39f6c 70
+  s_566d41d7386bff::t_bf78566883270a 71
+  s_566d41d7386bff::t_0a7bac19b9c7e4 108
+  s_6d4159ccafab1a::t_3e512441607199 68-69
+packages/templates/src/registry.ts
+  s_f11f5c9abdd108::t_b26052ed1bc9c6 483
+  s_6d4159ccafab1a::t_a2682e7bbea927 471-476,478-482,484-490,492,494-496,498,500-505
+  s_6d4159ccafab1a::t_fe40b29629c126 491,493,497,499
+  s_b58495dbd3d990::t_8c3c199a4d08b5 506-545
+  s_6d4159ccafab1a::t_75b84f829b9b6c 477
+apps/web/src/pages/EditPage.tsx
+  s_566d41d7386bff::t_3be471863e2c5c 349
+  s_566d41d7386bff::t_85a0cc11b4c095 96-97
+  s_f11f5c9abdd108::t_508d9588212fe6 367
+  s_f11f5c9abdd108::t_e1a70554466e7c 456
+  s_6d4159ccafab1a::t_8ea2d6a2d19ed9 631-641,646-657
+  s_b58495dbd3d990::t_94845688e0a8c9 87-89
+  s_b58495dbd3d990::t_b8acfcf9306f8f 373
+  s_b58495dbd3d990::t_4738e93235df32 695,699-707
+  s_b58495dbd3d990::t_cc80eb40c000b5 237-271
+  s_f11f5c9abdd108::t_98734d4f264aef 6
+  s_b58495dbd3d990::t_447e56be966da5 4
+  s_b58495dbd3d990::t_06051c75980d62 135,137-138,167-169
+  s_566d41d7386bff::t_308e68cadce266 140
+  s_6d4159ccafab1a::t_db4524b25a495f 556-558
+  s_6d4159ccafab1a::t_674317d3570d06 451,454-455,458
+  s_6d4159ccafab1a::t_5b0359c751525c 158
+  s_f11f5c9abdd108::t_41e773c80cc1ca 368
+  s_f11f5c9abdd108::t_d96d589942544c 152-154
+  s_566d41d7386bff::t_792c3a6d0cf4e8 607-608
+  s_6d4159ccafab1a::t_1f1374292bb80b 139,141-147,155-157,159-161
+  s_f11f5c9abdd108::t_7aefab74b72142 94
+  s_b58495dbd3d990::t_e9b97cb197ae36 404-405
+  s_f11f5c9abdd108::t_bd3e036fc010d9 644-645
+  s_6d4159ccafab1a::t_22134074ff0634 7
+  s_f11f5c9abdd108::t_d76771b717ac6f 148-151
+  s_b58495dbd3d990::t_337b578f0b23cd 386-388
+  s_f11f5c9abdd108::t_6dc673109b4d99 642-643
+  s_b58495dbd3d990::t_56c78f16b66ca3 101,106,108-109
+  s_566d41d7386bff::t_90f360bdfca989 231-234
+  s_b58495dbd3d990::t_d1ddbaeb6d683d 374-379
+  s_566d41d7386bff::t_1904a8055db6ba 452
+  s_6d4159ccafab1a::t_392aecc668333c 92-93,100
+  s_b58495dbd3d990::t_a35506bb7776b4 216-218
+  s_6d4159ccafab1a::t_4bcbc3ee68c25d 347,352-355,357,364-366,369-370
+  s_b58495dbd3d990::t_5df96849f71f2f 343
+  s_6d4159ccafab1a::t_fd0e67c8c54797 13
+  s_f11f5c9abdd108::t_1d3a4a2390d5ed 95
+  s_566d41d7386bff::t_0edaea0595efa1 230,371-372,380-385,457
+packages/core/src/jiujiukoujue.ts
+  s_6d4159ccafab1a::t_afb4657ac8e223 1-46
+apps/web/src/styles.css
+  s_b58495dbd3d990::t_e50ca3ccbd6ae9 710-711,715-728,793-796
+  s_6d4159ccafab1a::t_b4ff7522a8ea25 738-756
+  s_566d41d7386bff::t_2f1122526f1763 757-792,797
+  s_566d41d7386bff::t_a8dd2e64fb132b 798
+apps/web/src/components/EditorMathFillSettingsPanel.tsx
+  s_b58495dbd3d990::t_788771b0c1c3c4 555
+  s_b58495dbd3d990::t_8934246274e8f1 331-333
+  s_b58495dbd3d990::t_b902ec9c12cd48 396
+  s_b58495dbd3d990::t_5940e378098b45 521-536
+  s_b58495dbd3d990::t_b4f8c65d418f1b 570-631
+  s_b58495dbd3d990::t_e713fe0304baad 659
+  s_b58495dbd3d990::t_1e5403585c856f 681
+  s_b58495dbd3d990::t_8ab41214025b9a 95-96,101-108
+  s_b58495dbd3d990::t_805c2a47d82335 5
+  s_b58495dbd3d990::t_1b7a1aa66b7bcc 697
+  s_b58495dbd3d990::t_d6e82e43ed5c2d 264-288,290-293
+  s_b58495dbd3d990::t_74d988fe5011c0 709
+  s_b58495dbd3d990::t_dd751376f4e177 186,191-198
+docs/TEMPLATE_STATUS.md
+  s_6d4159ccafab1a::t_b50b3c6e0c456d 21
+  s_b58495dbd3d990::t_b551273b68d792 28
+  s_6d4159ccafab1a::t_f384375c3c332d 4
+data/templates-homepage.json
+  s_6d4159ccafab1a::t_fece7dc611f6d8 353-358
+  s_6d4159ccafab1a::t_2648ec8ff59c4f 352
+packages/core/src/generate.ts
+  s_b58495dbd3d990::t_b05c463eae7f15 217
+  s_b58495dbd3d990::t_719c939384779c 43-48
+  s_b58495dbd3d990::t_84ae43e26d4e80 261-289
+  s_6d4159ccafab1a::t_acd1b82051a85b 249,255
+  s_6d4159ccafab1a::t_099b1740bfc8af 49
+  s_6d4159ccafab1a::t_d409d3db18577c 218
+  s_b58495dbd3d990::t_c6886c18501e56 260
+  s_6d4159ccafab1a::t_3b14cc6b625e5b 250-254,256-259
+README.md
+  s_6d4159ccafab1a::t_10be83b25ecf4b 25
+apps/web/tsconfig.tsbuildinfo
+  s_566d41d7386bff::t_159d1b859ae4dd 1
+docs/_nqez_moban_ssjslxt.js
+  s_b58495dbd3d990::t_146f1037575e3f 1-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ca9aeeff75b8526f5225b3f952a742c3c60703b7",
+  "prompts": {},
+  "humans": {
+    "h_7c866c4b4aec9b": {
+      "author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    }
+  },
+  "sessions": {
+    "s_438ff15abe01c7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "89d8274f-1169-42c3-9691-9a95f26d89a7",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_566d41d7386bff": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "408ea5b6-e4eb-43ec-b4f4-57e871644392",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_6d4159ccafab1a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "51a80404-80c0-41b5-b142-86447dd2bae8",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_8dfbaebcbe4d99": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "bc1167cc-552f-400c-9b64-dd6c2f85c737",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_b58495dbd3d990": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e9b11f1f-e2f4-4787-9364-c05b576a2c66",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    },
+    "s_f11f5c9abdd108": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "1cc74a4c-ea06-4e9a-8670-a9035e3e4200",
+        "model": "composer-2.5"
+      },
+      "human_author": "liujianhui01 <liujianhui01@weicai.com.cn>"
+    }
+  }
+}
