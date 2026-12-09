@@ -31,7 +31,11 @@ export interface TemplateItem {
     pyzdContentMode?: "normal" | "word" | "idiom";
     showStrokeCount?: boolean;
     fillPageTail?: boolean;
-    pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
+    pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf" | "ssjslxt" | "jiujiu";
+    jiujiuMode?: "combined" | "table" | "koujue";
+    jiujiuBlankTable?: boolean;
+    jiujiuBlankProduct?: "empty" | "question";
+    jiujiuShowAxisLines?: boolean;
     englishFontFile?: string;
   };
 }
@@ -62,9 +66,14 @@ export type LayoutPayload = {
   showStrokeCount?: boolean;
   gridColor?: string;
   strokeHighlightColor?: string;
+  cborder?: string;
   paperMarginsMm?: { top: number; right: number; bottom: number; left: number };
   fillPageTail?: boolean;
-  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf" | "ssjslxt" | "jiujiu";
+  jiujiuMode?: "combined" | "table" | "koujue";
+  jiujiuBlankTable?: boolean;
+  jiujiuBlankProduct?: "empty" | "question";
+  jiujiuShowAxisLines?: boolean;
   englishFontFile?: string;
   mathOperator?: string;
   mathBorrowMax?: number;
@@ -83,6 +92,8 @@ export type LayoutPayload = {
   mathBoxRadiusPx?: number;
   mathPageCount?: number;
   mathFillStyle?: "binary" | "chain";
+  mathProblemCount?: number;
+  mathCellGapHalfPx?: number;
 };
 
 export async function fetchTemplates(): Promise<TemplateItem[]> {

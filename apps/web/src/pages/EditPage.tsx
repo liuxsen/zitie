@@ -1,12 +1,16 @@
 import {
   generateCsfjsfWordsString,
   generateMathWordsString,
+  generateSsjslxtWordsString,
   NQEZ_DEFAULT_ENGLISH_FONT_FILE,
+  type JiujiuBlankProduct,
+  type JiujiuMode,
 } from "@nqez/core";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createSheet, fetchTemplate, type LayoutPayload } from "../api";
 import { EditorEnsxsgSettingsPanel } from "../components/EditorEnsxsgSettingsPanel";
+import { EditorJiujiuSettingsPanel } from "../components/EditorJiujiuSettingsPanel";
 import { EditorMathFillSettingsPanel } from "../components/EditorMathFillSettingsPanel";
 import { EditorSettingsPanel } from "../components/EditorSettingsPanel";
 import { SheetPreview } from "../components/SheetPreview";
@@ -80,16 +84,29 @@ export function EditPage() {
   const [mathFontScale, setMathFontScale] = useState(100);
   const [mathJustify, setMathJustify] = useState("space-between");
   const [mathBorrowMax, setMathBorrowMax] = useState(29);
+  const [mathProblemCount, setMathProblemCount] = useState(30);
+  const [mathColGapTenthsMm, setMathColGapTenthsMm] = useState(100);
+  const [mathRowGapTenthsMm, setMathRowGapTenthsMm] = useState(80);
   const [mathFillStyle, setMathFillStyle] = useState<"binary" | "chain">("binary");
   const [englishFontFile, setEnglishFontFile] = useState<string>(NQEZ_DEFAULT_ENGLISH_FONT_FILE);
+  const [jiujiuMode, setJiujiuMode] = useState<JiujiuMode>("combined");
+  const [jiujiuBlankTable, setJiujiuBlankTable] = useState(false);
+  const [jiujiuBlankProduct, setJiujiuBlankProduct] = useState<JiujiuBlankProduct>("empty");
+  const [jiujiuShowAxisLines, setJiujiuShowAxisLines] = useState(true);
+  const [jiujiuBaseLayout, setJiujiuBaseLayout] = useState<LayoutPayload>({});
+  const [jiujiuPageIndex, setJiujiuPageIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
+  const isJiujiu = slug === "jiujiukoujue" || pageLayout === "jiujiu";
+  const isSsjslxt = slug === "ssjslxt" || pageLayout === "ssjslxt";
   const isCsfjsf = slug === "csfjsf" || pageLayout === "csfjsf";
   const isMathFill =
     slug === "sjstklxt" ||
     slug === "sxlstklxt" ||
+    slug === "ssjslxt" ||
     pageLayout === "mathFill" ||
-    isCsfjsf;
+    isCsfjsf ||
+    isSsjslxt;
   const isEnsxsg = slug === "ensxsg" || pageLayout === "ensxsg";
   const isChainMath = mathFillStyle === "chain" || slug === "sxlstklxt";
 
@@ -115,15 +132,41 @@ export function EditPage() {
           slug === "sjstklxt" ||
           slug === "sxlstklxt" ||
           slug === "csfjsf" ||
+          slug === "ssjslxt" ||
           dl?.pageLayout === "mathFill" ||
-          dl?.pageLayout === "csfjsf";
-        if (isMathTpl) {
+          dl?.pageLayout === "csfjsf" ||
+          dl?.pageLayout === "ssjslxt";
+        if (slug === "jiujiukoujue" || dl?.pageLayout === "jiujiu") {
+          setJiujiuBaseLayout((t.defaultLayout ?? {}) as LayoutPayload);
+          setTitleStr("九九乘法口诀表");
+          setWords("");
+          const mode = dl?.jiujiuMode as JiujiuMode | undefined;
+          if (mode) setJiujiuMode(mode);
+          if (typeof dl?.jiujiuBlankTable === "boolean") {
+            setJiujiuBlankTable(dl.jiujiuBlankTable);
+          }
+          const blankProduct = dl?.jiujiuBlankProduct as JiujiuBlankProduct | undefined;
+          if (blankProduct === "empty" || blankProduct === "question") {
+            setJiujiuBlankProduct(blankProduct);
+          }
+          if (typeof dl?.jiujiuShowAxisLines === "boolean") {
+            setJiujiuShowAxisLines(dl.jiujiuShowAxisLines);
+          }
+          if (t.defaultLayout?.traceRows !== undefined) {
+            setTraceRows(t.defaultLayout.traceRows);
+          }
+          if (typeof t.defaultLayout?.mathFontScale === "number") {
+            setMathFontScale(t.defaultLayout.mathFontScale);
+          }
+        } else if (isMathTpl) {
           setTitleStr(
             slug === "csfjsf"
               ? "凑十法练习题"
               : slug === "sxlstklxt"
                 ? "连数填空练习题"
-                : "填空练习题"
+                : slug === "ssjslxt"
+                  ? "随机竖式计算题"
+                  : "填空练习题"
           );
           setWords(typeof t.defaultWords === "string" ? t.defaultWords : "");
         } else if (t.defaultWords) {
@@ -170,6 +213,9 @@ export function EditPage() {
         if (typeof dl?.mathFontScale === "number") setMathFontScale(dl.mathFontScale);
         if (typeof dl?.mathJustify === "string") setMathJustify(dl.mathJustify);
         if (typeof dl?.mathBorrowMax === "number") setMathBorrowMax(dl.mathBorrowMax);
+        if (typeof dl?.mathProblemCount === "number") setMathProblemCount(dl.mathProblemCount);
+        if (typeof dl?.mathColGapTenthsMm === "number") setMathColGapTenthsMm(dl.mathColGapTenthsMm);
+        if (typeof dl?.mathRowGapTenthsMm === "number") setMathRowGapTenthsMm(dl.mathRowGapTenthsMm);
         if (typeof dl?.englishFontFile === "string") setEnglishFontFile(dl.englishFontFile as string);
         if (dl?.mathFillStyle === "chain" || slug === "sxlstklxt") {
           setMathFillStyle("chain");
@@ -182,7 +228,47 @@ export function EditPage() {
   }, [slug]);
 
   useEffect(() => {
+    if (!isJiujiu) return;
+    setJiujiuPageIndex(0);
+  }, [isJiujiu, jiujiuMode, jiujiuBlankTable, jiujiuBlankProduct]);
+
+  useEffect(() => {
     if (loading || !isMathFill || words.trim()) return;
+    if (isSsjslxt) {
+      setWords(
+        generateSsjslxtWordsString({
+          templateId: "ssjslxt",
+          pageLayout: "ssjslxt",
+          paper: paper as "A4-portrait",
+          grid: "square",
+          colsPerRow: 10,
+          traceRows: 0,
+          blankRows: 0,
+          cellMm,
+          sampleColor,
+          traceColor,
+          gridColor,
+          paperMarginsMm: { top: 15, right: 15, bottom: 17, left: 15 },
+          fontFamily: "KaiTi, serif",
+          fontSizePt: 28,
+          showPinyin: false,
+          showStrokeOrder: false,
+          strokeOrderMode: "grid",
+          cborder: "0-0",
+          fillPageTail: false,
+          mathOperator: mathOperator as "×",
+          mathMin,
+          mathMax,
+          mathResultMax,
+          mathProblemCount,
+          mathFontScale,
+          mathColGapTenthsMm,
+          mathRowGapTenthsMm,
+          mathCellGapHalfPx: 2,
+        })
+      );
+      return;
+    }
     if (isCsfjsf) {
       setWords(
         generateCsfjsfWordsString({
@@ -254,27 +340,52 @@ export function EditPage() {
         mathBoxRadiusPx: 4,
       })
     );
-  }, [loading, isMathFill, isCsfjsf]);
+  }, [loading, isMathFill, isCsfjsf, isSsjslxt]);
 
   const layout: LayoutPayload = useMemo(
     () =>
-      isMathFill
+      isJiujiu
         ? {
+            ...jiujiuBaseLayout,
             paper,
             grid: "none",
-            pageLayout: isCsfjsf ? "csfjsf" : "mathFill",
-            colsPerRow: mathProblemsPerRow,
-            blankRows: mathRowsPerPage,
-            traceRows: 0,
+            pageLayout: "jiujiu",
+            colsPerRow: 1,
+            traceRows,
+            blankRows: 0,
             cellMm: 0,
-            sampleColor: isCsfjsf ? sampleColor : undefined,
+            sampleColor,
             traceColor,
             gridColor,
             showStrokeOrder: false,
             showPinyin: false,
             strokeOrderMode: "grid",
             fillPageTail: false,
-            cborder: isCsfjsf ? "2-10" : undefined,
+            mathFontScale,
+            jiujiuMode,
+            jiujiuBlankTable,
+            jiujiuBlankProduct,
+            jiujiuShowAxisLines,
+          }
+        : isMathFill
+        ? {
+            paper,
+            grid: isSsjslxt ? "square" : "none",
+            pageLayout: isCsfjsf ? "csfjsf" : isSsjslxt ? "ssjslxt" : "mathFill",
+            colsPerRow: isSsjslxt ? 10 : mathProblemsPerRow,
+            blankRows: isSsjslxt ? 0 : mathRowsPerPage,
+            traceRows: 0,
+            cellMm: isSsjslxt ? cellMm : 0,
+            sampleColor: isCsfjsf || isSsjslxt ? sampleColor : undefined,
+            traceColor,
+            gridColor,
+            showStrokeOrder: false,
+            showPinyin: false,
+            strokeOrderMode: "grid",
+            fillPageTail: false,
+            cborder: isCsfjsf ? "2-10" : isSsjslxt ? "0-0" : undefined,
+            mathProblemCount: isSsjslxt ? mathProblemCount : undefined,
+            mathCellGapHalfPx: isSsjslxt ? 2 : undefined,
             mathMin,
             mathMax,
             mathResultMin,
@@ -290,8 +401,8 @@ export function EditPage() {
             mathBoxRadiusPx: 4,
             mathFillStyle: isChainMath ? "chain" : "binary",
             mathBorrowMax: isCsfjsf ? mathBorrowMax : undefined,
-            mathColGapTenthsMm: isCsfjsf ? 120 : undefined,
-            mathRowGapTenthsMm: isCsfjsf ? 140 : undefined,
+            mathColGapTenthsMm: isSsjslxt ? mathColGapTenthsMm : isCsfjsf ? 120 : undefined,
+            mathRowGapTenthsMm: isSsjslxt ? mathRowGapTenthsMm : isCsfjsf ? 140 : undefined,
           }
         : isEnsxsg
           ? {
@@ -337,7 +448,14 @@ export function EditPage() {
                 strokeBandStyle === "pyzdyszlx" ? pyzdContentMode : undefined,
             },
     [
+      isJiujiu,
+      jiujiuBaseLayout,
       isMathFill,
+      jiujiuMode,
+      jiujiuBlankTable,
+      jiujiuBlankProduct,
+      jiujiuShowAxisLines,
+      traceRows,
       paper,
       grid,
       cols,
@@ -435,7 +553,9 @@ export function EditPage() {
             </select>
           </label>
           <span className="tool-static">{paperLabel} mm</span>
-          {!isMathFill ? (
+          {isJiujiu ? (
+            <span className="tool-static text-muted-foreground">九九口诀 · 单页打印</span>
+          ) : !isMathFill ? (
             isEnsxsg ? (
               <span className="tool-static text-muted-foreground">英文四线格</span>
             ) : (
@@ -484,6 +604,8 @@ export function EditPage() {
           <SheetPreview
             pages={pages}
             loading={previewLoading}
+            pageIndex={isJiujiu ? jiujiuPageIndex : undefined}
+            onPageIndexChange={isJiujiu ? setJiujiuPageIndex : undefined}
             toolbarStart={
               <>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
@@ -506,7 +628,33 @@ export function EditPage() {
           ) : null}
         </div>
 
-        {isMathFill ? (
+        {isJiujiu ? (
+          <EditorJiujiuSettingsPanel
+            placeholder={placeholder}
+            titleStr={titleStr}
+            onTitleStrChange={setTitleStr}
+            headCont={headCont}
+            onHeadContChange={setHeadCont}
+            jiujiuMode={jiujiuMode}
+            onJiujiuModeChange={setJiujiuMode}
+            jiujiuBlankTable={jiujiuBlankTable}
+            onJiujiuBlankTableChange={setJiujiuBlankTable}
+            jiujiuBlankProduct={jiujiuBlankProduct}
+            onJiujiuBlankProductChange={setJiujiuBlankProduct}
+            jiujiuShowAxisLines={jiujiuShowAxisLines}
+            onJiujiuShowAxisLinesChange={setJiujiuShowAxisLines}
+            traceRows={traceRows}
+            onTraceRowsChange={setTraceRows}
+            mathFontScale={mathFontScale}
+            onMathFontScaleChange={setMathFontScale}
+            sampleColor={sampleColor}
+            onSampleColorChange={setSampleColor}
+            traceColor={traceColor}
+            onTraceColorChange={setTraceColor}
+            gridColor={gridColor}
+            onGridColorChange={setGridColor}
+          />
+        ) : isMathFill ? (
           <EditorMathFillSettingsPanel
             placeholder={placeholder}
             words={words}
@@ -544,10 +692,19 @@ export function EditPage() {
             onGridColorChange={setGridColor}
             chainMode={isChainMath}
             csfjsfMode={isCsfjsf}
+            ssjslxtMode={isSsjslxt}
             mathBorrowMax={mathBorrowMax}
             onMathBorrowMaxChange={isCsfjsf ? setMathBorrowMax : undefined}
             sampleColor={sampleColor}
-            onSampleColorChange={isCsfjsf ? setSampleColor : undefined}
+            onSampleColorChange={isCsfjsf || isSsjslxt ? setSampleColor : undefined}
+            mathProblemCount={mathProblemCount}
+            onMathProblemCountChange={isSsjslxt ? setMathProblemCount : undefined}
+            cellMm={cellMm}
+            onCellMmChange={isSsjslxt ? setCellMm : undefined}
+            mathColGapTenthsMm={mathColGapTenthsMm}
+            onMathColGapTenthsMmChange={isSsjslxt ? setMathColGapTenthsMm : undefined}
+            mathRowGapTenthsMm={mathRowGapTenthsMm}
+            onMathRowGapTenthsMmChange={isSsjslxt ? setMathRowGapTenthsMm : undefined}
           />
         ) : isEnsxsg ? (
           <EditorEnsxsgSettingsPanel

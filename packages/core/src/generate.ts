@@ -40,6 +40,13 @@ import {
   ensureCsfjsfProblems,
   paginateCsfjsfProblems,
 } from "./csfjsfLayout.js";
+import {
+  buildSsjsProblemList,
+  buildSsjslxtPage,
+  layoutSsjslxtPages,
+  ssjslxtContentMetrics,
+} from "./ssjslxtLayout.js";
+import { buildJiujiuPages } from "./jiujiukoujueLayout.js";
 import { parseSxydsztWords } from "./sxydsztWords.js";
 import { renderHanziStrokesSvg, type HanziStrokeData } from "./stroke.js";
 import type { GenerateInput, GenerateResult, LayoutConfig } from "./types.js";
@@ -207,6 +214,8 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
   const useArticle = layout.pageLayout === "article";
   const useMathFill = layout.pageLayout === "mathFill";
   const useCsfjsf = layout.pageLayout === "csfjsf";
+  const useSsjslxt = layout.pageLayout === "ssjslxt";
+  const useJiujiu = layout.pageLayout === "jiujiu";
   const useEnsxsg = layout.pageLayout === "ensxsg";
   const ensxsgLines = useEnsxsg ? parseEnsxsgLines(input.words) : null;
 
@@ -229,6 +238,47 @@ export function generateCopybook(input: GenerateInput): GenerateResult {
         buildEnsxsgPage(
           slice.length ? slice : [{ english: " " }],
           layout,
+          pageIndex,
+          layout.paper,
+          title,
+          input.headContent
+        )
+      );
+      pageIndex++;
+    }
+  } else if (useJiujiu) {
+    const jiujiuPages = buildJiujiuPages(
+      layout,
+      layout.paper,
+      titles.length ? titles : input.titleLines,
+      input.headContent
+    );
+    for (const html of jiujiuPages) {
+      pages.push(html);
+      pageIndex++;
+    }
+  } else if (useSsjslxt) {
+    const metrics = ssjslxtContentMetrics(
+      layout,
+      layout.paper,
+      !!titles[0],
+      input.headContent
+    );
+    const problems = buildSsjsProblemList(input.words, layout);
+    const pageChunks = layoutSsjslxtPages(
+      problems,
+      layout,
+      metrics.innerW,
+      metrics.contentH
+    );
+    for (const chunk of pageChunks) {
+      const title =
+        titles[pageIndex] ??
+        (pageIndex === 0 ? "随机竖式计算题" : titles[pageIndex]);
+      pages.push(
+        buildSsjslxtPage(
+          layout,
+          chunk,
           pageIndex,
           layout.paper,
           title,

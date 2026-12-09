@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { previewSheet, type LayoutPayload } from "../api";
 
 export function useDebouncedPreview(
@@ -14,6 +14,9 @@ export function useDebouncedPreview(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const seq = useRef(0);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+  const layoutKey = useMemo(() => JSON.stringify(layout ?? {}), [layout]);
 
   useEffect(() => {
     if (!templateId) return;
@@ -21,7 +24,14 @@ export function useDebouncedPreview(
     const timer = window.setTimeout(() => {
       setLoading(true);
       setError("");
-      previewSheet({ templateId, words, layout, titleStr, headContent })
+      const payload = {
+        templateId,
+        words,
+        layout: layoutRef.current,
+        titleStr,
+        headContent,
+      };
+      previewSheet(payload)
         .then((data) => {
           if (token !== seq.current) return;
           setPages(data.pages);
@@ -37,7 +47,7 @@ export function useDebouncedPreview(
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [templateId, words, layout, titleStr, headContent, delayMs]);
+  }, [templateId, words, layoutKey, titleStr, headContent, delayMs]);
 
   return { pages, meta, loading, error };
 }

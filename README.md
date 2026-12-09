@@ -22,7 +22,7 @@
 - [x] 去会员范围 → `docs/FREE_SCOPE.md`
 - [x] 已确认：**前端 + 轻量 API**、**全量复刻目标**、**无游客字数/间隔限制**
 - [x] Monorepo 脚手架：`apps/web`（Vite+React）、`apps/api`（Express）、`packages/core`（SVG 排版）
-- [ ] 全量 ~58 模板引擎与 nqez 级表单参数（进行中；首页目录已登记，**16** 模板可生成；全量进度见 `docs/TEMPLATE_STATUS.md`）
+- [ ] 全量 ~58 模板引擎与 nqez 级表单参数（进行中；首页目录已登记，**19** 模板可生成；全量进度见 `docs/TEMPLATE_STATUS.md`）
 
 ## 本地运行
 

@@ -63,8 +63,16 @@ export interface LayoutConfig {
   cborder?: string;
   /** nqez `tcwy`：页底剩余高度用空格练 (band 模式默认 true) */
   fillPageTail?: boolean;
-  /** `article`：文章流式满页格子（wenzlx / wzlz 等）；`mathFill`：加减乘除填空（sjstklxt）；`csfjsf`：凑十法借十法 */
-  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf";
+  /** `article`：文章流式满页格子（wenzlx / wzlz 等）；`mathFill`：加减乘除填空（sjstklxt）；`csfjsf`：凑十法借十法；`ssjslxt`：随机竖式计算；`jiujiu`：九九乘法口诀单页表 */
+  pageLayout?: "default" | "article" | "mathFill" | "ensxsg" | "csfjsf" | "ssjslxt" | "jiujiu";
+  /** 九九表版式：数字三角表 / 口诀三列 / 表+口诀合一页 */
+  jiujiuMode?: JiujiuMode;
+  /** 数字表中积留空（填空练习） */
+  jiujiuBlankTable?: boolean;
+  /** 积留空时的占位：`empty` 留白；`question` 显示 ？ */
+  jiujiuBlankProduct?: JiujiuBlankProduct;
+  /** 数字表：表头与乘积区之间的十字辅助线；默认显示 */
+  jiujiuShowAxisLines?: boolean;
   /** nqez `fonttype`，如 `HengShuiTi1.woff`（ensxsg / 英文模板） */
   englishFontFile?: string;
   /** nqez ensxsg `gzhjj`：词句块间距，单位为 0.1mm（88 = 8.8mm） */
@@ -101,6 +109,10 @@ export interface LayoutConfig {
   mathColGapTenthsMm?: number;
   /** csfjsf：nqez `gzhjj`，行间距 0.1mm */
   mathRowGapTenthsMm?: number;
+  /** ssjslxt：nqez `scts`，生成题数 */
+  mathProblemCount?: number;
+  /** ssjslxt：nqez `ljj/2`，格间距半 px（默认 2） */
+  mathCellGapHalfPx?: number;
   /** pyzdyszlx：下一字另起一行 vs 同行继续 */
   pyCharBreak?: PyCharBreak;
   /** pyzdyszlx：显示首行自定义四线格（内容来自练字 `#音1,音2` 行） */
@@ -108,6 +120,10 @@ export interface LayoutConfig {
   /** pyzdyszlx 排版模式，默认普通 */
   pyzdContentMode?: PyzdContentMode;
 }
+
+export type JiujiuMode = "combined" | "table" | "koujue";
+/** 九九表积格填空时的显示方式 */
+export type JiujiuBlankProduct = "empty" | "question";
 
 export type MathOperator = "+" | "-" | "+-" | "×" | "÷" | "×÷";
 /**

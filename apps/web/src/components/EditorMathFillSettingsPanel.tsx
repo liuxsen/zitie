@@ -2,6 +2,7 @@ import {
   CSFJSF_QUICK_PRESETS,
   generateCsfjsfWordsString,
   generateMathWordsString,
+  generateSsjslxtWordsString,
   MATH_FILL_QUICK_PRESETS,
   type CsfjsfPreset,
   type LayoutConfig,
@@ -91,10 +92,20 @@ export type EditorMathFillSettingsPanelProps = {
   chainMode?: boolean;
   /** csfjsf 凑十法借十法 */
   csfjsfMode?: boolean;
+  /** ssjslxt 随机竖式计算 */
+  ssjslxtMode?: boolean;
   mathBorrowMax?: number;
   onMathBorrowMaxChange?: (v: number) => void;
   sampleColor?: string;
   onSampleColorChange?: (v: string) => void;
+  mathProblemCount?: number;
+  onMathProblemCountChange?: (v: number) => void;
+  cellMm?: number;
+  onCellMmChange?: (v: number) => void;
+  mathColGapTenthsMm?: number;
+  onMathColGapTenthsMmChange?: (v: number) => void;
+  mathRowGapTenthsMm?: number;
+  onMathRowGapTenthsMmChange?: (v: number) => void;
   className?: string;
 };
 
@@ -172,10 +183,19 @@ export function EditorMathFillSettingsPanel({
   onGridColorChange,
   chainMode = false,
   csfjsfMode = false,
+  ssjslxtMode = false,
   mathBorrowMax = 29,
   onMathBorrowMaxChange,
   sampleColor = "#000000",
   onSampleColorChange,
+  mathProblemCount = 30,
+  onMathProblemCountChange,
+  cellMm = 8,
+  onCellMmChange,
+  mathColGapTenthsMm = 100,
+  onMathColGapTenthsMmChange,
+  mathRowGapTenthsMm = 80,
+  onMathRowGapTenthsMmChange,
   className,
 }: EditorMathFillSettingsPanelProps) {
   const blankOptions = chainMode ? BLANK_OPTIONS_CHAIN : BLANK_OPTIONS_BINARY;
@@ -241,7 +261,36 @@ export function EditorMathFillSettingsPanel({
     );
   }
 
+  function ssjslxtLayoutOverrides(): Partial<LayoutPayload> & Partial<LayoutConfig> {
+    return {
+      templateId: "ssjslxt",
+      pageLayout: "ssjslxt",
+      grid: "square",
+      cellMm,
+      mathOperator: mathOperator as LayoutConfig["mathOperator"],
+      mathMin,
+      mathMax,
+      mathResultMax,
+      mathProblemCount,
+      mathFontScale,
+      mathColGapTenthsMm,
+      mathRowGapTenthsMm,
+      mathCellGapHalfPx: 2,
+      sampleColor,
+    };
+  }
+
+  function regenerateSsjslxt() {
+    onWordsChange(
+      generateSsjslxtWordsString(buildCoreLayout(layout, ssjslxtLayoutOverrides()))
+    );
+  }
+
   function regenerateProblems() {
+    if (ssjslxtMode) {
+      regenerateSsjslxt();
+      return;
+    }
     if (csfjsfMode) {
       regenerateCsfjsf(mathBorrowMax);
       return;
@@ -279,7 +328,9 @@ export function EditorMathFillSettingsPanel({
   return (
     <aside className={cn("editor-form-col no-print flex flex-col gap-3", className)}>
       <div className="rounded-md border border-border bg-muted/30 p-2.5 text-[0.72rem] leading-snug text-muted-foreground">
-        {csfjsfMode
+        {ssjslxtMode
+          ? "竖式方格练题：上方为已知数，下方格内书写过程与结果。词表支持 10,90,99 范围或 22+12;9*8 自定义。「换一批」按范围重新随机。"
+          : csfjsfMode
           ? "点快捷出题选择范围并随机生成；首段数字为借十被减数上限。其后可手写 a+b / a-b。「换一批」在保留上限时重新随机。"
           : chainMode
             ? "三连数加减填空；运算符仅支持加、减。点「换一批」按范围重新随机出题。"
@@ -342,7 +393,7 @@ export function EditorMathFillSettingsPanel({
 
       {!csfjsfMode ? (
       <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm">
-        <span className="text-muted-foreground">随机数</span>
+        <span className="text-muted-foreground">{ssjslxtMode ? "随机数范围" : "随机数"}</span>
         <Input
           type="number"
           className="h-8 w-14 px-1 text-center"
@@ -467,7 +518,22 @@ export function EditorMathFillSettingsPanel({
             ))}
           </select>
         </div>
-        {!csfjsfMode ? (
+        {ssjslxtMode && onMathProblemCountChange ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-scts" className="text-xs font-normal text-muted-foreground">
+              生成题数
+            </Label>
+            <Input
+              id="math-scts"
+              type="number"
+              min={1}
+              max={200}
+              value={mathProblemCount}
+              onChange={(e) => onMathProblemCountChange(Number(e.target.value))}
+            />
+          </div>
+        ) : null}
+        {!csfjsfMode && !ssjslxtMode ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="math-blank" className="text-xs font-normal text-muted-foreground">
               填空位置
@@ -486,7 +552,7 @@ export function EditorMathFillSettingsPanel({
             </select>
           </div>
         ) : null}
-        {!csfjsfMode ? (
+        {!csfjsfMode && !ssjslxtMode ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="math-rows" className="text-xs font-normal text-muted-foreground">
               一页几行
@@ -501,20 +567,68 @@ export function EditorMathFillSettingsPanel({
             />
           </div>
         ) : null}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="math-cols" className="text-xs font-normal text-muted-foreground">
-            一行几题
-          </Label>
-          <Input
-            id="math-cols"
-            type="number"
-            min={1}
-            max={6}
-            value={mathProblemsPerRow}
-            onChange={(e) => onMathProblemsPerRowChange(Number(e.target.value))}
-          />
-        </div>
-        {!csfjsfMode ? (
+        {!ssjslxtMode ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-cols" className="text-xs font-normal text-muted-foreground">
+              一行几题
+            </Label>
+            <Input
+              id="math-cols"
+              type="number"
+              min={1}
+              max={6}
+              value={mathProblemsPerRow}
+              onChange={(e) => onMathProblemsPerRowChange(Number(e.target.value))}
+            />
+          </div>
+        ) : null}
+        {ssjslxtMode && onCellMmChange ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-gsize" className="text-xs font-normal text-muted-foreground">
+              方格大小(mm)
+            </Label>
+            <Input
+              id="math-gsize"
+              type="number"
+              min={6}
+              max={20}
+              step={1}
+              value={cellMm}
+              onChange={(e) => onCellMmChange(Number(e.target.value))}
+            />
+          </div>
+        ) : null}
+        {ssjslxtMode && onMathColGapTenthsMmChange ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-ssljj" className="text-xs font-normal text-muted-foreground">
+              算式列距(mm)
+            </Label>
+            <Input
+              id="math-ssljj"
+              type="number"
+              min={0}
+              max={50}
+              value={mathColGapTenthsMm / 10}
+              onChange={(e) => onMathColGapTenthsMmChange(Number(e.target.value) * 10)}
+            />
+          </div>
+        ) : null}
+        {ssjslxtMode && onMathRowGapTenthsMmChange ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="math-gzhjj" className="text-xs font-normal text-muted-foreground">
+              行间距(mm)
+            </Label>
+            <Input
+              id="math-gzhjj"
+              type="number"
+              min={0}
+              max={150}
+              value={mathRowGapTenthsMm / 10}
+              onChange={(e) => onMathRowGapTenthsMmChange(Number(e.target.value) * 10)}
+            />
+          </div>
+        ) : null}
+        {!csfjsfMode && !ssjslxtMode ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="math-pages" className="text-xs font-normal text-muted-foreground">
               生成页数
@@ -542,7 +656,7 @@ export function EditorMathFillSettingsPanel({
             onChange={(e) => onMathFontScaleChange(Number(e.target.value))}
           />
         </div>
-        {!csfjsfMode ? (
+        {!csfjsfMode && !ssjslxtMode ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="math-justify" className="text-xs font-normal text-muted-foreground">
               对齐类型
@@ -564,7 +678,7 @@ export function EditorMathFillSettingsPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        {csfjsfMode && onSampleColorChange ? (
+        {(csfjsfMode || ssjslxtMode) && onSampleColorChange ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="math-ybzc" className="text-xs font-normal text-muted-foreground">
               样字颜色
@@ -580,7 +694,7 @@ export function EditorMathFillSettingsPanel({
         ) : null}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-tc" className="text-xs font-normal text-muted-foreground">
-            {csfjsfMode ? "强调色（如「10」）" : "描字颜色"}
+            {csfjsfMode ? "强调色（如「10」）" : ssjslxtMode ? "描字颜色" : "描字颜色"}
           </Label>
           <Input
             id="math-tc"
@@ -592,7 +706,7 @@ export function EditorMathFillSettingsPanel({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="math-gc" className="text-xs font-normal text-muted-foreground">
-            {csfjsfMode ? "格子线色" : "填空框线色"}
+            {csfjsfMode || ssjslxtMode ? "格子线色" : "填空框线色"}
           </Label>
           <Input
             id="math-gc"

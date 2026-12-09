@@ -350,6 +350,13 @@
         "nqezThumbSource": "/upload/moban/c5517edee6e857.png"
       },
       {
+        "name": "九九乘法口诀表",
+        "slug": "jiujiukoujue",
+        "path": "/edit/jiujiukoujue",
+        "previewImage": "/template-thumbs/jiujiukoujue.png",
+        "nqezThumbSource": ""
+      },
+      {
         "name": "加减乘除填空练习题",
         "slug": "sjstklxt",
         "path": "/zitie-sjstklxt.html",

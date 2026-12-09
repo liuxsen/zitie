@@ -1,7 +1,7 @@
 # 模板接入进度
 
 登记总数（`data/templates-homepage.json`）：**58**  
-已接线（`packages/templates/src/registry.ts`）：**17**
+已接线（`packages/templates/src/registry.ts`）：**19**
 
 ## 已可用
 
@@ -18,12 +18,14 @@
 | kong | 空格子纸 | grid |
 | pinyin | 拼音描红字帖 | pinyin |
 | shuzi | 数字字帖 | square |
+| jiujiukoujue | 九九乘法口诀表 | jiujiu 单页表+口诀 |
 | sjstklxt | 加减乘除填空练习题 | mathFill |
 | sxlstklxt | 连数加减填空练习题 | mathFill chain |
 | csfjsf | 凑十法借十法算式题 | csfjsf SVG |
 | danci | 英语单词描写 | hline |
 | ensxsg | 英文词句描字帖 | ensxsg 四线格 |
 | pyzdyszlx | 拼音自定字体生字帖 | 词语成语 / 双行拼音 + 描红临摹 |
+| ssjslxt | 随机竖式计算题 | ssjslxt 方格竖式 |
 
 ## 建议下一批（同引擎可共用）
 

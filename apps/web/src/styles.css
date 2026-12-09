@@ -707,8 +707,23 @@ a {
   height: 1122.52px;
 }
 
-.page-cont .cont svg {
+/* ensxsg 等：行内四线格 SVG 需块级排布 */
+.page-cont .cont:not(.ssjslxt-band):not(.csfjsf-band) svg {
   display: block;
+}
+
+/* nqez yulian：竖式题多列排列 */
+.page-cont .borderbox {
+  display: inline-block;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+/* 竖式计算题：格子 SVG 必须 inline，才能在题宽内折成「上行数、下行运算符」 */
+.page-cont .cont.ssjslxt-band svg,
+.page-cont .ssjslxt-band svg {
+  display: inline;
+  vertical-align: top;
 }
 
 .page-cont .headcont,
@@ -718,6 +733,67 @@ a {
 
 .page-cont .cont .kaiti {
   font-family: var(--nqez-kaiti-stack);
+}
+
+/* 九九乘法表：格内数字水平垂直正中（预览/打印） */
+.page-cont .jiujiu-table-cartoon .jiujiu-cell {
+  display: grid !important;
+  place-items: center !important;
+  place-content: center !important;
+  text-align: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.page-cont .jiujiu-table-cartoon .jiujiu-cell-inner {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-cont .jiujiu-table-cartoon .jiujiu-axis {
+  position: absolute;
+  pointer-events: none;
+  z-index: 12;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.page-cont .jiujiu-table-cartoon .jiujiu-axis-v {
+  background: linear-gradient(180deg, #b197fc 0%, #7950f2 38%, #6741d9 100%);
+  box-shadow:
+    0 1px 4px rgba(95, 61, 196, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.page-cont .jiujiu-table-cartoon .jiujiu-axis-h {
+  background: linear-gradient(90deg, #b197fc 0%, #7950f2 38%, #6741d9 100%);
+  box-shadow:
+    0 1px 4px rgba(95, 61, 196, 0.42),
+    inset 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.page-cont .jiujiu-table-cartoon .jiujiu-axis-joint {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff 0%,
+    #b197fc 22%,
+    #6741d9 70%,
+    #5f3dc4 100%
+  );
+  box-shadow:
+    0 1px 5px rgba(95, 61, 196, 0.5),
+    0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.page-cont .ssjslxt-row {
+  width: 100%;
+  line-height: 0;
+  font-size: 0;
 }
 
 .sheet-preview-placeholder {

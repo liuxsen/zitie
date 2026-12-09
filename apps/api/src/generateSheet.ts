@@ -65,6 +65,10 @@ export function defaultLayout(
     mathColGapTenthsMm: t?.defaultLayout.mathColGapTenthsMm,
     mathRowGapTenthsMm: t?.defaultLayout.mathRowGapTenthsMm,
     englishFontFile: t?.defaultLayout.englishFontFile,
+    jiujiuMode: t?.defaultLayout.jiujiuMode,
+    jiujiuBlankTable: t?.defaultLayout.jiujiuBlankTable,
+    jiujiuBlankProduct: t?.defaultLayout.jiujiuBlankProduct,
+    jiujiuShowAxisLines: t?.defaultLayout.jiujiuShowAxisLines,
   };
   const merged = { ...base, ...(overrides ?? {}) };
   if (merged.pageLayout === "ensxsg") {
@@ -101,9 +105,7 @@ export async function buildSheet(body: {
       ? await loadStrokeData(chars)
       : {};
   const headContent =
-    body.headContent !== undefined && body.headContent !== ""
-      ? body.headContent
-      : t?.defaultHeadContent;
+    body.headContent !== undefined ? body.headContent : t?.defaultHeadContent;
 
   const result = generateCopybook({
     words: body.words,
